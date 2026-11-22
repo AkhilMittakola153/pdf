@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, FilePen, IdCard, User, PenLine, Crop, FileType, ScanText, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, FilePen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -86,6 +86,16 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+  },
+  {
+    name: "Fill PDF Form",
+    href: "/fill-pdf-form",
+    description: "Type into fillable PDF forms, tick boxes, choose options and download.",
+    short: "Fill in fillable PDF forms",
+    icon: ClipboardList,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
   },
   {
     name: "AI Summarizer",
