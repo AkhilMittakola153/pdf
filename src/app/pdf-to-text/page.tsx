@@ -20,7 +20,7 @@ const steps = [
 const faqs = [
   {
     q: "Why is no text found in my PDF?",
-    a: "The PDF is probably scanned: each page is a picture, so there is no text to read. Converting scans to text needs OCR (optical character recognition), which this tool doesn't do yet.",
+    a: "The PDF is probably scanned: each page is a picture, so there is no text layer. The tool then offers OCR (optical character recognition), which reads the text from the page images on your device.",
   },
   {
     q: "Is my PDF uploaded?",

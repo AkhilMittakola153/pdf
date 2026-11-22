@@ -39,6 +39,12 @@ export default function PrivacyPolicyPage() {
         on your device and are cleared from memory when you close or leave the page.
       </p>
 
+      <p>
+        <strong>OCR (Image to Text and PDF to Text):</strong> text recognition also runs on your device. The first time
+        you use it, your browser downloads the open-source OCR engine (Tesseract.js) and the language data from the
+        jsDelivr content delivery network, like any website file. Your images and PDFs are not sent with that request.
+      </p>
+
       <h2>3. AI Summarizer</h2>
       <p>
         The AI Summarizer first tries to summarise your PDF on your device, using the AI model built into your browser

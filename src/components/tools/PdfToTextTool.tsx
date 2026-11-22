@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, FileText, KeyRound, Loader2, TriangleAlert } from "lucide-react";
+import { Check, Copy, Download, FileText, KeyRound, Loader2, ScanText, TriangleAlert } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
+import { OcrLanguagePicker, OcrProgressBar } from "@/components/OcrControls";
 import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { baseName, displayName, safeDownloadName } from "@/lib/files";
 import { describePdfjsError, parsePageRange, passwordProblem } from "@/lib/pdfRender";
+import { ocrPdf, type OcrProgress } from "@/lib/ocr";
 import { countWords, extractPages, joinPages, looksScanned, type PageText } from "@/lib/pdfText";
 import { STICKY_ACTIONS } from "@/lib/ui";
 
@@ -20,12 +22,19 @@ export default function PdfToTextTool() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [langs, setLangs] = useState<string[]>(["eng"]);
+  const [ocrRange, setOcrRange] = useState("");
+  const [ocrProgress, setOcrProgress] = useState<OcrProgress | null>(null);
+  const [usedOcr, setUsedOcr] = useState(false);
+  const [showOcr, setShowOcr] = useState(false);
   const run = useRef(0);
+  const passwordUsed = useRef<string | undefined>(undefined);
 
   useEffect(() => () => void run.current++, []); // stop reading if the user leaves the page
 
   const total = pages?.length ?? 0;
-  const selected = range.trim() ? parsePageRange(range, total) : null;
+  const pageCount = useRef(0);
+  const selected = range.trim() && !usedOcr ? parsePageRange(range, total) : null;
   const rangeInvalid = range.trim() !== "" && selected === null;
   const text = pages ? joinPages(pages, selected, markers) : "";
   const words = countWords(text);
@@ -37,6 +46,9 @@ export default function PdfToTextTool() {
     setPages(null);
     setError("");
     setRange("");
+    setUsedOcr(false);
+    setShowOcr(false);
+    setOcrRange("");
     setProgress({ done: 0, total: 0 });
     try {
       const result = await extractPages(
@@ -46,6 +58,8 @@ export default function PdfToTextTool() {
         () => id !== run.current,
       );
       if (id !== run.current) return;
+      passwordUsed.current = pw;
+      pageCount.current = result.length;
       setLocked(null);
       setPassword("");
       setPages(result);
@@ -60,6 +74,40 @@ export default function PdfToTextTool() {
   }
 
   useHandoff((files) => files[0] && void read(files[0]));
+
+  const ocrRangeInvalid = ocrRange.trim() !== "" && parsePageRange(ocrRange, pageCount.current) === null;
+
+  async function runOcr() {
+    if (!file) return;
+    const id = ++run.current;
+    setError("");
+    setOcrProgress({ message: "Loading the OCR engine", progress: 0 });
+    try {
+      const result = await ocrPdf(
+        file,
+        passwordUsed.current,
+        langs,
+        ocrRange,
+        (p) => id === run.current && setOcrProgress(p),
+        () => id !== run.current,
+      );
+      if (id !== run.current && result.length === 0) return;
+      setPages(result);
+      setUsedOcr(true);
+      setShowOcr(false);
+      setRange("");
+    } catch (e) {
+      if (id === run.current) {
+        setError(
+          e instanceof Error && /fetch|network|load/i.test(e.message)
+            ? "Couldn't download the OCR language data. Check your internet connection and try again."
+            : "OCR failed on this PDF. Please try again, or try fewer pages.",
+        );
+      }
+    } finally {
+      setOcrProgress(null);
+    }
+  }
 
   function reset() {
     run.current++;
@@ -161,18 +209,69 @@ export default function PdfToTextTool() {
             </button>
           </div>
 
-          {scanned && (
+          {usedOcr && (
+            <p className="flex gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+              <ScanText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              Text read with OCR. Check names, numbers and dates against the original, as OCR can make mistakes.
+            </p>
+          )}
+
+          {scanned && !usedOcr && (
             <div className="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>
-                Little or no text was found. This PDF is probably <strong>scanned</strong> (pictures of pages), so the text can&apos;t be read
-                without OCR.
+                Little or no text was found. This PDF is probably <strong>scanned</strong> (pictures of pages). Use OCR below to read the
+                text from the page images.
               </p>
             </div>
           )}
 
+          {!usedOcr && !scanned && !showOcr && !ocrProgress && (
+            <button type="button" onClick={() => setShowOcr(true)} className="text-sm font-medium text-blue-700 underline">
+              Text missing or garbled? Read it with OCR instead
+            </button>
+          )}
+
+          {!usedOcr && (scanned || showOcr || ocrProgress) && (
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h3 className="flex items-center gap-2 font-semibold text-slate-900">
+                <ScanText className="h-5 w-5" aria-hidden="true" /> Read text with OCR
+              </h3>
+              <OcrLanguagePicker value={langs} onChange={setLangs} disabled={!!ocrProgress} />
+              {pageCount.current > 1 && (
+                <label className="block text-sm font-medium text-slate-700">
+                  Pages (optional)
+                  <input
+                    value={ocrRange}
+                    onChange={(e) => setOcrRange(e.target.value)}
+                    disabled={!!ocrProgress}
+                    placeholder={`e.g. 1-3 (all ${pageCount.current})`}
+                    className="mt-1 block w-48 rounded-lg border border-slate-300 px-3 py-2 text-base"
+                  />
+                </label>
+              )}
+              {ocrRangeInvalid && <p className="text-sm text-amber-700">Use page numbers from 1 to {pageCount.current}, like 1-3, 5.</p>}
+              <p className="text-xs text-slate-500">
+                Runs on your device: the PDF is not uploaded. The first time, each language&apos;s data (a few MB) is downloaded once.
+                Each page takes a few seconds, longer on phones.
+              </p>
+              {ocrProgress ? (
+                <OcrProgressBar progress={ocrProgress} onCancel={() => run.current++} />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void runOcr()}
+                  disabled={ocrRangeInvalid}
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  <ScanText className="h-4 w-4" aria-hidden="true" /> Start OCR
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-end gap-5">
-            {total > 1 && (
+            {total > 1 && !usedOcr && (
               <label className="text-sm font-medium text-slate-700">
                 Pages (optional)
                 <input

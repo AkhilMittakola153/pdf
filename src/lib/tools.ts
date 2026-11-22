@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, FilePen, IdCard, User, PenLine, Crop, FileType, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, FilePen, IdCard, User, PenLine, Crop, FileType, ScanText, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -70,12 +70,22 @@ export const TOOLS: Tool[] = [
   {
     name: "PDF to Text",
     href: "/pdf-to-text",
-    description: "Extract the text from a PDF to copy or save as .txt.",
+    description: "Extract the text from a PDF to copy or save as .txt, with OCR for scanned PDFs.",
     short: "Copy all text out of a PDF",
     icon: FileType,
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+  },
+  {
+    name: "Image to Text (OCR)",
+    href: "/image-to-text",
+    description: "Copy text from photos, screenshots and scans in English and Indian languages.",
+    short: "Copy text from photos (OCR)",
+    icon: ScanText,
+    group: "image",
+    accepts: "image",
+    multiple: true,
   },
   {
     name: "AI Summarizer",
