@@ -79,6 +79,7 @@ export async function renderPage(
   scale: number,
   type: ImageFormat,
   quality = 0.9,
+  process?: (ctx: CanvasRenderingContext2D, width: number, height: number) => void, // optional pixel step, e.g. grayscale
 ): Promise<{ blob: Blob; width: number; height: number; reduced: boolean }> {
   const page = await doc.getPage(pageNumber);
   let viewport = page.getViewport({ scale });
@@ -100,6 +101,7 @@ export async function renderPage(
   // Passed as a variable so it works with both older and newer PDF.js type definitions
   const params = { canvasContext: ctx, canvas, viewport };
   await page.render(params).promise;
+  process?.(ctx, canvas.width, canvas.height);
 
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
