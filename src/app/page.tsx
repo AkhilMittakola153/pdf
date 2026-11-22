@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import { ShieldCheck, Smartphone, Zap } from "lucide-react";
-import HomeDropzone from "@/components/HomeDropzone";
-import ToolCard from "@/components/ToolCard";
+import Link from "next/link";
+import HomeTools from "@/components/HomeTools";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { SITE } from "@/lib/site";
-import { GROUP_LABEL, toolsInGroup, type ToolGroup } from "@/lib/tools";
+import { GROUP_COLOR, popularTools } from "@/lib/tools";
 
 const base = pageMeta({
-  title: "Convert, Merge & Resize PDFs and Images",
+  title: "Free PDF & Image Tools – Private, No Uploads",
   description:
-    "Free online tools to convert images to PDF, PDF to images, merge PDFs and resize PDFs or images. Files are processed in your browser and never uploaded.",
+    "Compress, merge, edit and sign PDFs, make passport photos and resize images for exam forms. Free tools that run in your browser, so your files are never uploaded.",
   path: "/",
 });
 
 // Home page uses the full title without the "| site name" suffix
 export const metadata: Metadata = {
   ...base,
-  title: { absolute: `${SITE.name} – Convert, Merge & Resize PDFs and Images` },
+  title: { absolute: `${SITE.name} – Free PDF & Image Tools, Private and No Uploads` },
 };
 
 const websiteData = {
@@ -32,37 +32,44 @@ const FEATURES = [
   { icon: Smartphone, title: "Works everywhere", text: "Use it on your phone, tablet or computer, in any modern browser." },
 ];
 
-const GROUPS: ToolGroup[] = ["pdf", "image"];
-
 export default function HomePage() {
+  const popular = (
+    <nav aria-label="Popular tools" className="mx-auto mt-6 max-w-3xl">
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Popular</p>
+      <ul className="mt-2 flex flex-wrap justify-center gap-2">
+        {popularTools().map((t) => {
+          const Icon = t.icon;
+          return (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3.5 text-sm font-medium text-slate-800 shadow-sm transition hover:border-blue-300 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              >
+                <span className={`flex h-7 w-7 items-center justify-center rounded-full ${GROUP_COLOR[t.group].tile}`}>
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {t.href === "/image-to-pdf" ? "JPG to PDF" : t.name.replace(" Maker", "")}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+
   return (
     <div className="mx-auto max-w-6xl px-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(websiteData)} />
 
-      <section className="pb-10 pt-12 text-center sm:pt-16">
+      <section className="pb-4 pt-10 text-center sm:pt-14">
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          Convert, Merge &amp; Resize PDFs and Images
+          Every PDF &amp; image tool you need
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
-          Free, fast and secure. Your files stay on your device. No sign-up required.
+          Compress, merge, sign and convert in seconds. Free, no sign-up, and your files never leave your device.
         </p>
-        <div className="mx-auto mt-8 max-w-3xl text-left">
-          <HomeDropzone />
-        </div>
+        <HomeTools popular={popular} />
       </section>
-
-      {GROUPS.map((g) => (
-        <section key={g} aria-labelledby={`${g}-heading`} className="mt-10">
-          <h2 id={`${g}-heading`} className="text-sm font-bold uppercase tracking-wider text-slate-500">
-            {GROUP_LABEL[g]}
-          </h2>
-          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {toolsInGroup(g).map((tool) => (
-              <ToolCard key={tool.href} tool={tool} />
-            ))}
-          </div>
-        </section>
-      ))}
 
       <section className="mt-16 grid gap-6 sm:grid-cols-3" aria-label={`Why ${SITE.name}`}>
         {FEATURES.map(({ icon: Icon, title, text }) => (

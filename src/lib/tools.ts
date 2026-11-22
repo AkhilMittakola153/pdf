@@ -14,6 +14,11 @@ export type Tool = {
   group: ToolGroup; // colour and menu section
   accepts: ToolGroup; // which files the tool takes
   multiple: boolean; // takes several files?
+  rank: number; // order within its group: 1 = most searched. Give new tools a rank instead of reordering the list.
+  popular?: boolean; // shown in the quick row under the homepage drop zone
+  isNew?: boolean; // "New" badge (remove after a month or two)
+  exam?: boolean; // in the "Exam & ID forms" filter
+  keywords?: string; // extra words for the tool search
 };
 
 export const TOOLS: Tool[] = [
@@ -26,6 +31,9 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 1,
+    popular: true,
+    keywords: "jpg png photo to pdf convert scan",
   },
   {
     name: "ID Card Print",
@@ -36,6 +44,10 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 7,
+    isNew: true,
+    exam: true,
+    keywords: "aadhaar pan voter licence print a4",
   },
   {
     name: "Passport Photo Maker",
@@ -46,6 +58,11 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: false,
+    rank: 4,
+    popular: true,
+    isNew: true,
+    exam: true,
+    keywords: "photo exam ssc upsc visa size",
   },
   {
     name: "Signature Resize",
@@ -56,6 +73,10 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: false,
+    rank: 6,
+    isNew: true,
+    exam: true,
+    keywords: "sign kb background remove",
   },
   {
     name: "Crop Image",
@@ -66,6 +87,9 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: false,
+    rank: 5,
+    isNew: true,
+    keywords: "cut trim square",
   },
   {
     name: "PDF to Text",
@@ -76,6 +100,9 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 10,
+    isNew: true,
+    keywords: "copy extract text ocr txt",
   },
   {
     name: "Image to Text (OCR)",
@@ -86,6 +113,9 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 8,
+    isNew: true,
+    keywords: "ocr copy text photo screenshot",
   },
   {
     name: "Fill PDF Form",
@@ -96,6 +126,9 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 7,
+    isNew: true,
+    keywords: "form fields application fillable",
   },
   {
     name: "Grayscale PDF",
@@ -106,6 +139,9 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 14,
+    isNew: true,
+    keywords: "black and white b&w grey gray print",
   },
   {
     name: "AI Summarizer",
@@ -116,6 +152,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 11,
+    keywords: "ai summary summarise key points",
   },
   {
     name: "Edit PDF",
@@ -126,6 +164,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 3,
+    keywords: "type text white-out correct change",
   },
   {
     name: "Sign PDF",
@@ -136,6 +176,9 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 4,
+    popular: true,
+    keywords: "signature e-sign",
   },
   {
     name: "Compress PDF",
@@ -146,6 +189,10 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 1,
+    popular: true,
+    exam: true,
+    keywords: "reduce size kb mb smaller shrink",
   },
   {
     name: "PDF to Image",
@@ -156,6 +203,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 6,
+    keywords: "jpg png convert pages pictures",
   },
   {
     name: "Merge PDF",
@@ -166,6 +215,9 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: true,
+    rank: 2,
+    popular: true,
+    keywords: "combine join add pdfs together",
   },
   {
     name: "Add Watermark",
@@ -176,6 +228,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 12,
+    keywords: "stamp confidential draft",
   },
   {
     name: "Organize PDF",
@@ -186,6 +240,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 8,
+    keywords: "reorder delete arrange pages",
   },
   {
     name: "Split PDF",
@@ -196,6 +252,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 5,
+    keywords: "extract pages separate cut",
   },
   {
     name: "Resize PDF",
@@ -206,6 +264,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 13,
+    keywords: "a4 letter page size",
   },
   {
     name: "Rotate PDF",
@@ -216,6 +276,8 @@ export const TOOLS: Tool[] = [
     group: "pdf",
     accepts: "pdf",
     multiple: false,
+    rank: 9,
+    keywords: "turn sideways upside down",
   },
   {
     name: "Convert Image",
@@ -226,6 +288,8 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 9,
+    keywords: "webp png jpg format",
   },
   {
     name: "Compress Image",
@@ -236,6 +300,10 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 2,
+    popular: true,
+    exam: true,
+    keywords: "reduce photo size kb shrink",
   },
   {
     name: "Resize Image",
@@ -246,6 +314,9 @@ export const TOOLS: Tool[] = [
     group: "image",
     accepts: "image",
     multiple: true,
+    rank: 3,
+    exam: true,
+    keywords: "pixels dimensions width height",
   },
 ];
 
@@ -257,4 +328,19 @@ export const GROUP_COLOR: Record<ToolGroup, { tile: string; tileHover: string }>
   image: { tile: "bg-emerald-50 text-emerald-600", tileHover: "group-hover:bg-emerald-600 group-hover:text-white" },
 };
 
-export const toolsInGroup = (g: ToolGroup) => TOOLS.filter((t) => t.group === g);
+export const toolsInGroup = (g: ToolGroup) => TOOLS.filter((t) => t.group === g).sort((a, b) => a.rank - b.rank);
+
+/** Quick-access tools for the homepage, in a fixed order. */
+const POPULAR_ORDER = ["/compress-pdf", "/merge-pdf", "/image-to-pdf", "/compress-image", "/passport-photo", "/sign-pdf"];
+export const popularTools = () =>
+  POPULAR_ORDER.map((h) => TOOLS.find((t) => t.href === h)).filter((t): t is Tool => !!t && !!t.popular);
+
+/** Does a tool match the search text? Every word must appear in its name, descriptions or keywords. */
+export function matchesSearch(t: Tool, query: string) {
+  const hay = `${t.name} ${t.short} ${t.description} ${t.keywords ?? ""}`.toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}

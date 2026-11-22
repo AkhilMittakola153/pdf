@@ -4,11 +4,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, FileText, Lock, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock, Menu, X } from "lucide-react";
+import Logo from "@/components/Logo";
 import { SITE } from "@/lib/site";
 import { GROUP_COLOR, GROUP_LABEL, toolsInGroup, type Tool, type ToolGroup } from "@/lib/tools";
 
 const GROUPS: ToolGroup[] = ["pdf", "image"];
+const MENU_COUNT = 5; // most-used tools per group in the menu; the rest are on the homepage
 const PAGES = [
   { name: "Guides", href: "/guides" },
   { name: "About", href: "/about" },
@@ -41,7 +43,7 @@ function GroupList({ group, pathname, close }: { group: ToolGroup; pathname: str
   return (
     <div>
       <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400">{GROUP_LABEL[group]}</p>
-      {toolsInGroup(group).map((t) => (
+      {toolsInGroup(group).slice(0, MENU_COUNT).map((t) => (
         <ToolLink key={t.href} tool={t} active={pathname === t.href} onClick={close} />
       ))}
     </div>
@@ -85,9 +87,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" onClick={closeAll} className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
-            <FileText className="h-5 w-5 text-white" aria-hidden="true" />
-          </span>
+          <Logo className="h-8 w-8" />
           {SITE.name}
         </Link>
 
@@ -117,10 +117,15 @@ export default function Header() {
                     <GroupList key={g} group={g} pathname={pathname} close={closeAll} />
                   ))}
                 </div>
-                <p className="flex items-center gap-2 rounded-b-2xl border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs text-slate-600">
-                  <Lock className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                  All tools run in your browser. Your files never leave your device.
-                </p>
+                <div className="flex items-center justify-between gap-4 rounded-b-2xl border-t border-slate-200 bg-slate-50 px-6 py-3">
+                  <p className="flex items-center gap-2 text-xs text-slate-600">
+                    <Lock className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    Your files never leave your device.
+                  </p>
+                  <Link href="/#all-tools" onClick={closeAll} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
+                    All tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -150,6 +155,9 @@ export default function Header() {
             {GROUPS.map((g) => (
               <GroupList key={g} group={g} pathname={pathname} close={closeAll} />
             ))}
+            <Link href="/#all-tools" onClick={closeAll} className="flex items-center gap-1 px-3 text-sm font-semibold text-blue-700">
+              See all tools <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
           <div className="mt-2 flex gap-2 border-t border-slate-200 px-1 pt-3">
             {PAGES.map((p) => (
