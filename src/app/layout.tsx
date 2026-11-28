@@ -1,17 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { SITE } from "@/lib/site";
 
+// Google AdSense publisher ID (also in public/ads.txt)
+const ADSENSE_CLIENT = "ca-pub-3235769856383010";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url), // turns relative links like "/og-image.png" into full URLs
   title: {
-    default: `${SITE.name} – Convert, Merge & Resize PDFs and Images`,
+    default: `${SITE.name} – Free PDF & Image Tools, Private and No Uploads`,
     template: `%s | ${SITE.name}`,
   },
   description:
-    "Free online tools to convert images to PDF, PDF to images, merge PDFs and resize PDFs or images. Files are processed in your browser and never uploaded.",
+    "Free PDF and image tools: compress, merge, edit and sign PDFs, make passport photos and more. Files are processed in your browser and never uploaded.",
   applicationName: SITE.name,
   openGraph: {
     type: "website",
@@ -21,6 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: ["/og-image.png"] },
   formatDetection: { telephone: false, email: false, address: false },
+  other: { "google-adsense-account": ADSENSE_CLIENT }, // lets AdSense verify the site
 };
 
 export const viewport: Viewport = {
@@ -42,6 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        {/* AdSense loads after the page is interactive, so tools stay fast */}
+        <Script
+          id="adsense"
+          async
+          strategy="afterInteractive"
+          crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+        />
       </body>
     </html>
   );
