@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, FileText, Loader2, RotateCcw } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
-import { useHandoff } from "@/hooks/useHandoff";
 import { blobToFile } from "@/lib/handoff";
 import { STICKY_ACTIONS } from "@/lib/ui";
 import { baseName, displayName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -180,9 +179,6 @@ export default function ResizePdfTool() {
     }
   }
 
-  // A PDF sent from the homepage or another tool
-  useHandoff((files) => void handleFiles(files));
-
   const fit = info ? computeFit(info.firstPage, settings) : null;
   const sizeLabel = settings.size === "custom" ? "custom" : PAGE_SIZES[settings.size].label;
 
@@ -220,7 +216,7 @@ export default function ResizePdfTool() {
   return (
     <div className="space-y-6">
       {!file && (
-        <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
+        <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
       )}
 
       {opening && (

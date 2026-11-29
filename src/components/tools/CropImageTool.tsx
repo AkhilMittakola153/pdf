@@ -6,7 +6,6 @@ import Dropzone from "@/components/Dropzone";
 import ImageCropper from "@/components/ImageCropper";
 import NextSteps from "@/components/NextSteps";
 import Segmented, { type Option } from "@/components/Segmented";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { blobToFile } from "@/lib/handoff";
 import { baseName, displayName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -107,8 +106,6 @@ export default function CropImageTool() {
     }
   }
 
-  useHandoff((files) => void handleFiles(files));
-
   function turn(by: number) {
     setResult(null);
     setPhoto((p) => {
@@ -165,7 +162,7 @@ export default function CropImageTool() {
   return (
     <div className="space-y-6">
       {!photo ? (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["jpeg", "png", "webp"]}
           multiple={false}
           maxSizeMB={50}

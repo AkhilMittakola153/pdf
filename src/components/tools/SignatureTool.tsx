@@ -5,7 +5,6 @@ import { Download, ImageIcon, Loader2, RotateCcw, RotateCw } from "lucide-react"
 import Dropzone from "@/components/Dropzone";
 import ImageCropper from "@/components/ImageCropper";
 import Segmented, { type Option } from "@/components/Segmented";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { formatBytes } from "@/lib/files";
 import type { CropRect } from "@/lib/image";
@@ -96,8 +95,6 @@ export default function SignatureTool() {
     }
   }
 
-  useHandoff((files) => void handleFiles(files));
-
   function turn(by: number) {
     setPhoto((p) => {
       if (!p) return p;
@@ -147,7 +144,7 @@ export default function SignatureTool() {
   return (
     <div className="space-y-6">
       {!photo ? (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["jpeg", "png", "webp"]}
           multiple={false}
           maxSizeMB={50}

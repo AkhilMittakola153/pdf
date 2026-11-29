@@ -18,7 +18,8 @@ Core promise: "files never leave your device". Never add a feature that uploads 
 - Tool = `app/<slug>/page.tsx` (metadata via `pageMeta`, steps, FAQs, `<ToolPage>`) + `components/tools/<Name>Tool.tsx` ("use client" UI) + `lib/<feature>.ts` (pure logic, no React).
 - `lib/tools.ts` is the single registry (menus, homepage, footer, related tools, NextSteps, sitemap, search). New tool -> add an entry with a `rank`; don't reorder the list.
 - Uploads go through `Dropzone` -> `validateFiles` (magic-byte type check, size, count). Per-tool `maxSizeMB` is set in each tool.
-- Files pass between pages in memory: `lib/handoff.ts`, `useHandoff`, `NextSteps`, `HomeDropzone`. (Handed-off files skip the receiving tool's Dropzone validation.)
+- Files pass between pages in memory: `lib/handoff.ts`, `NextSteps`, `HomeDropzone`. The receiving tool's main `<Dropzone pickUpHandoff>` takes them and runs the same checks as an upload (only one Dropzone per tool may have `pickUpHandoff`).
+- Device-dependent limits: `useDeviceLimitMB(computerMB, phoneMB)` (`hooks/useDeviceLimit.ts`, `isLowMemoryDevice` in lib/files.ts). Only Compress PDF (300/100 MB) and HomeDropzone use it; other tools keep fixed limits.
 - PDF reading/rendering: `lib/pdfRender.ts` (PDF.js, worker at /pdfjs/pdf.worker.min.js; always call `close()`). PDF writing: pdf-lib, dynamically imported.
 - Shared hooks: `useFileItems` (multi-file lists), `usePdfPages` (thumbnails), `usePdfEditorPages` (editor). Edit + Sign share `components/editor/PdfEditor.tsx`.
 - Guides: data in `lib/guides.ts`, rendered by `app/guides/[slug]`; linked to tools via the `tool` href.

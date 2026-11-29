@@ -15,7 +15,6 @@ import {
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
 import PdfFileCard from "@/components/PdfFileCard";
-import { useHandoff } from "@/hooks/useHandoff";
 import { usePdfPages } from "@/hooks/usePdfPages";
 import { downloadBlob } from "@/lib/download";
 import { baseName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -66,9 +65,6 @@ export default function OrganizePdfTool() {
     void pdf.open(files[0]);
   }
 
-  // A PDF sent from the homepage or another tool
-  useHandoff(handleFiles);
-
   function reset() {
     clearResult();
     setEdited(null);
@@ -114,7 +110,7 @@ export default function OrganizePdfTool() {
   return (
     <div className="space-y-6">
       {!pdf.file && !pdf.opening && (
-        <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
+        <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
       )}
 
       {pdf.opening && (

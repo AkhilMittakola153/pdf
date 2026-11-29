@@ -7,7 +7,6 @@ import FileList from "@/components/FileList";
 import NextSteps from "@/components/NextSteps";
 import Segmented, { type Option } from "@/components/Segmented";
 import { useFileItems } from "@/hooks/useFileItems";
-import { useHandoff } from "@/hooks/useHandoff";
 import { compressImage, type CompressFormat } from "@/lib/compressImage";
 import { downloadBlob, downloadZip } from "@/lib/download";
 import { baseName, displayName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -76,9 +75,6 @@ export default function CompressImageTool() {
         .catch(() => update(item.id, { detail: "Could not read this image" }));
     }
   }
-
-  // Images sent from the homepage or another tool
-  useHandoff(handleFiles);
 
   function startOver() {
     clearResults();
@@ -154,7 +150,7 @@ export default function CompressImageTool() {
 
   return (
     <div className="space-y-6">
-      <Dropzone
+      <Dropzone pickUpHandoff
         accept={["jpeg", "png", "webp"]}
         currentCount={items.length}
         maxFiles={MAX_FILES}
@@ -185,7 +181,7 @@ export default function CompressImageTool() {
             Compression settings
           </h2>
 
-          <Segmented legend="Compress by" name="ci-mode" options={MODES} value={mode} onChange={change(setMode)} />
+          <Segmented legend="Compress by" name="ci-mode" options={MODES} value={mode} onChange={(v) => change(setMode)(v)} />
 
           {mode === "target" ? (
             <div className="space-y-3">

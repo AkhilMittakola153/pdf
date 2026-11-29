@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, FileText, KeyRound, Loader2, ScanText, TriangleAlert } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import { OcrLanguagePicker, OcrProgressBar } from "@/components/OcrControls";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { baseName, displayName, safeDownloadName } from "@/lib/files";
 import { describePdfjsError, parsePageRange, passwordProblem } from "@/lib/pdfRender";
@@ -73,8 +72,6 @@ export default function PdfToTextTool() {
     }
   }
 
-  useHandoff((files) => files[0] && void read(files[0]));
-
   const ocrRangeInvalid = ocrRange.trim() !== "" && parsePageRange(ocrRange, pageCount.current) === null;
 
   async function runOcr() {
@@ -141,7 +138,7 @@ export default function PdfToTextTool() {
   return (
     <div className="space-y-6">
       {!file && (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["pdf"]}
           multiple={false}
           maxSizeMB={200}

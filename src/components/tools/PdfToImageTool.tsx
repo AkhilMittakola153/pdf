@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Download, FileText, Loader2, RotateCcw } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
-import { useHandoff } from "@/hooks/useHandoff";
 import { blobToFile } from "@/lib/handoff";
 import { STICKY_ACTIONS } from "@/lib/ui";
 import { baseName, displayName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -156,9 +155,6 @@ export default function PdfToImageTool() {
     }
   }
 
-  // A PDF sent from the homepage or another tool
-  useHandoff((files) => void handleFiles(files));
-
   function togglePage(p: number) {
     clearResults();
     setSelected((s) => {
@@ -264,7 +260,7 @@ export default function PdfToImageTool() {
   return (
     <div className="space-y-6">
       {!file && (
-        <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
+        <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
       )}
 
       {opening && (

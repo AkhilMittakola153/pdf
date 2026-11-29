@@ -143,3 +143,18 @@ export function safeDownloadName(base: string, ext: string): string {
 export function makeId(): string {
   return crypto.randomUUID();
 }
+
+/**
+ * Phones, tablets and low-memory computers. Used to give heavy tools a lower
+ * file limit there, because a large PDF can need several times its size in
+ * memory and the browser tab may crash. Browser only (returns true on the server).
+ */
+export function isLowMemoryDevice(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const nav = navigator as Navigator & { userAgentData?: { mobile?: boolean }; deviceMemory?: number };
+  if (nav.userAgentData?.mobile) return true;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) return true; // GB, Chrome/Edge only
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(nav.userAgent)) return true;
+  if (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1) return true; // iPad in desktop mode
+  return false;
+}

@@ -6,7 +6,6 @@ import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
 import PdfFileCard from "@/components/PdfFileCard";
 import Segmented, { type Option } from "@/components/Segmented";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { baseName, formatBytes, safeDownloadName } from "@/lib/files";
 import { grayscalePdf, type GrayQuality, type GrayStyle } from "@/lib/grayscalePdf";
@@ -70,8 +69,6 @@ export default function GrayscalePdfTool() {
     }
   }
 
-  useHandoff((files) => void handleFiles(files));
-
   function reset() {
     cancelRef.current = true;
     clearResult();
@@ -112,7 +109,7 @@ export default function GrayscalePdfTool() {
 
   return (
     <div className="space-y-6">
-      {!file && !opening && <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />}
+      {!file && !opening && <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />}
 
       {opening && (
         <p className="flex items-center gap-2 text-sm text-slate-700" role="status">

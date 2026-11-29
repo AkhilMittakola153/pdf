@@ -6,7 +6,6 @@ import { Download, EyeOff, FileText, ImageIcon, KeyRound, Loader2, RotateCcw, Ro
 import Dropzone from "@/components/Dropzone";
 import ImageCropper, { type CropRect } from "@/components/ImageCropper";
 import Segmented, { type Option } from "@/components/Segmented";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { detectFileKind, displayName } from "@/lib/files";
 import { describePdfjsError, openPdf, passwordProblem, renderPage, type OpenedPdf } from "@/lib/pdfRender";
@@ -270,9 +269,6 @@ export default function IdCardTool() {
     await addImages(files, target);
   }
 
-  // Files sent from the homepage or another tool
-  useHandoff((files) => void handleFiles(files));
-
   function updateSlot(side: Side, change: (s: Slot) => Slot) {
     setSlots((prev) => {
       const s = prev[side];
@@ -341,7 +337,7 @@ export default function IdCardTool() {
   return (
     <div className="space-y-6">
       {kind === "none" && !locked && (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["jpeg", "png", "webp", "pdf"]}
           multiple
           maxFiles={2}

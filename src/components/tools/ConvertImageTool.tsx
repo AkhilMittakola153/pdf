@@ -7,7 +7,6 @@ import FileList from "@/components/FileList";
 import NextSteps from "@/components/NextSteps";
 import Segmented, { type Option } from "@/components/Segmented";
 import { useFileItems } from "@/hooks/useFileItems";
-import { useHandoff } from "@/hooks/useHandoff";
 import { convertImage, type TargetFormat } from "@/lib/convertImage";
 import { downloadBlob, downloadZip } from "@/lib/download";
 import { baseName, displayName, formatBytes, safeDownloadName } from "@/lib/files";
@@ -73,9 +72,6 @@ export default function ConvertImageTool() {
         .catch(() => update(item.id, { detail: "Could not read this image" }));
     }
   }
-
-  // Images sent from the homepage or another tool
-  useHandoff(handleFiles);
 
   function startOver() {
     clearResults();
@@ -143,7 +139,7 @@ export default function ConvertImageTool() {
 
   return (
     <div className="space-y-6">
-      <Dropzone
+      <Dropzone pickUpHandoff
         accept={["jpeg", "png", "webp"]}
         currentCount={items.length}
         maxFiles={MAX_FILES}

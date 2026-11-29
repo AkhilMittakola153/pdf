@@ -5,7 +5,6 @@ import { Check, Cloud, Copy, Download, Loader2, Lock, Sparkles, TriangleAlert } 
 import Dropzone from "@/components/Dropzone";
 import PdfFileCard from "@/components/PdfFileCard";
 import Segmented, { type Option } from "@/components/Segmented";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { baseName, safeDownloadName } from "@/lib/files";
 import { STICKY_ACTIONS } from "@/lib/ui";
@@ -85,9 +84,6 @@ export default function SummarizePdfTool() {
     }
   }
 
-  // A PDF sent from the homepage or another tool
-  useHandoff((files) => void handleFiles(files));
-
   function reset() {
     generation.current++;
     clearResult();
@@ -148,7 +144,7 @@ export default function SummarizePdfTool() {
 
   return (
     <div className="space-y-6">
-      {!file && <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={(f) => void handleFiles(f)} title="Drop a PDF here" />}
+      {!file && <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={(f) => void handleFiles(f)} title="Drop a PDF here" />}
 
       {file && doc && (
         <>

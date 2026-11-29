@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Download, FileText, Loader2, TriangleAlert } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { baseName, displayName, safeDownloadName } from "@/lib/files";
 import { MAX_FORM_PAGES, fillPdf, readForm, releaseForm, unsupportedChars, type FormPage, type FormValues, type FormWidget } from "@/lib/fillForm";
@@ -64,8 +63,6 @@ export default function FillPdfTool() {
     }
   }
 
-  useHandoff((files) => files[0] && void open(files[0]));
-
   function reset() {
     run.current++;
     setFile(null);
@@ -107,7 +104,7 @@ export default function FillPdfTool() {
   return (
     <div className="space-y-6">
       {!file && (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["pdf"]}
           multiple={false}
           maxSizeMB={100}

@@ -5,6 +5,7 @@
 import { useId, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import { CircleAlert, Lock, Upload } from "lucide-react";
+import { useHandoff } from "@/hooks/useHandoff";
 import { acceptAttribute, acceptLabels, validateFiles, type AcceptKind } from "@/lib/files";
 
 type DropzoneProps = {
@@ -16,6 +17,8 @@ type DropzoneProps = {
   maxSizeMB?: number; // per file
   title?: string;
   hint?: string;
+  /** Take files sent from the homepage or another tool, and check them like an upload. Use on a tool's main Dropzone only. */
+  pickUpHandoff?: boolean;
 };
 
 export default function Dropzone({
@@ -27,6 +30,7 @@ export default function Dropzone({
   maxSizeMB = 50,
   title,
   hint,
+  pickUpHandoff = false,
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -46,6 +50,9 @@ export default function Dropzone({
     setChecking(false);
     if (result.valid.length > 0) onFiles(result.valid);
   }
+
+  // Files handed over from another page get the same checks (type, size, count)
+  useHandoff((files) => void handle(files), pickUpHandoff);
 
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();

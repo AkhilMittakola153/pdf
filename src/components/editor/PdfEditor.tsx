@@ -25,7 +25,6 @@ import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
 import PdfFileCard from "@/components/PdfFileCard";
 import SignatureDialog, { type Signature } from "@/components/editor/SignatureDialog";
-import { useHandoff } from "@/hooks/useHandoff";
 import { usePdfEditorPages } from "@/hooks/usePdfEditorPages";
 import { downloadBlob } from "@/lib/download";
 import { baseName, formatBytes, makeId, safeDownloadName } from "@/lib/files";
@@ -136,9 +135,6 @@ export default function PdfEditor({ mode }: { mode: "edit" | "sign" }) {
     void pdf.open(files[0]);
     if (mode === "sign" && !signature) setSigOpen(true);
   }
-
-  // A PDF sent from the homepage or another tool
-  useHandoff(handleFiles);
 
   function reset() {
     clearResult();
@@ -547,7 +543,7 @@ export default function PdfEditor({ mode }: { mode: "edit" | "sign" }) {
       )}
 
       {!pdf.file && !pdf.opening && (
-        <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
+        <Dropzone pickUpHandoff accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
       )}
 
       {pdf.opening && (

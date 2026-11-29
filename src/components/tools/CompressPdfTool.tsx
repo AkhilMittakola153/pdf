@@ -5,13 +5,24 @@ import { CheckCircle2, Download, ExternalLink, Loader2, TriangleAlert } from "lu
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
 import PdfFileCard from "@/components/PdfFileCard";
-import { useHandoff } from "@/hooks/useHandoff";
+import { useDeviceLimitMB } from "@/hooks/useDeviceLimit";
 import { compressPdf, LEVELS, type Level } from "@/lib/compressPdf";
 import { downloadBlob } from "@/lib/download";
 import { baseName, formatBytes, safeDownloadName } from "@/lib/files";
 import { blobToFile } from "@/lib/handoff";
 import { describePdfError, readPdfPageCount } from "@/lib/mergePdf";
 import { STICKY_ACTIONS } from "@/lib/ui";
+
+// Larger files on computers; phones have less memory and the tab could crash.
+const MAX_MB_COMPUTER = 300;
+const MAX_MB_PHONE = 100;
+
+/** Did the browser run out of memory? */
+function isOutOfMemory(e: unknown): boolean {
+  if (e instanceof RangeError) return true; // e.g. "Array buffer allocation failed"
+  const msg = e instanceof Error ? e.message.toLowerCase() : "";
+  return msg.includes("out of memory") || msg.includes("allocation failed");
+}
 
 type Result = { blob: Blob; url: string; name: string; imagesFound: number; imagesShrunk: number; level: Level };
 
@@ -26,6 +37,7 @@ export default function CompressPdfTool() {
   const [error, setError] = useState("");
   const cancelRef = useRef(false);
   const resultUrl = useRef<string | null>(null);
+  const maxMB = useDeviceLimitMB(MAX_MB_COMPUTER, MAX_MB_PHONE);
 
   useEffect(() => {
     const ref = resultUrl;
@@ -52,14 +64,15 @@ export default function CompressPdfTool() {
       setPageCount(await readPdfPageCount(f)); // also catches password-protected or broken PDFs
       setFile(f);
     } catch (e) {
-      setError(`This PDF ${describePdfError(e)}`);
+      setError(
+        isOutOfMemory(e)
+          ? "Your browser ran out of memory opening this file. Try it on a computer, or split the PDF into smaller parts first."
+          : `This PDF ${describePdfError(e)}`,
+      );
     } finally {
       setOpening(false);
     }
   }
-
-  // A PDF sent from the homepage or another tool
-  useHandoff((files) => void handleFiles(files));
 
   function reset() {
     clearResult();
@@ -101,7 +114,13 @@ export default function CompressPdfTool() {
       setStatus("");
     } catch (e) {
       setStatus("");
-      setError(e instanceof Error ? e.message : "Something went wrong while compressing.");
+      setError(
+        isOutOfMemory(e)
+          ? "Your browser ran out of memory with this file. Try it on a computer, choose Maximum, or split the PDF into smaller parts first."
+          : e instanceof Error
+            ? e.message
+            : "Something went wrong while compressing.",
+      );
     } finally {
       setProcessing(false);
     }
@@ -113,7 +132,15 @@ export default function CompressPdfTool() {
   return (
     <div className="space-y-6">
       {!file && !opening && (
-        <Dropzone accept={["pdf"]} multiple={false} maxSizeMB={100} onFiles={handleFiles} title="Drop a PDF here" />
+        <Dropzone
+          pickUpHandoff
+          accept={["pdf"]}
+          multiple={false}
+          maxSizeMB={maxMB}
+          onFiles={handleFiles}
+          title="Drop a PDF here"
+          hint={`PDF · up to ${maxMB} MB · large files can take a few minutes`}
+        />
       )}
 
       {opening && (

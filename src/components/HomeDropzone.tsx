@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { ArrowRight, Star, Upload, X } from "lucide-react";
+import { useDeviceLimitMB } from "@/hooks/useDeviceLimit";
 import { detectFileKind } from "@/lib/files";
 import { handOffFiles } from "@/lib/handoff";
 import { GROUP_COLOR, TOOLS, type ToolGroup } from "@/lib/tools";
 
-const MAX_MB = 100;
+// Up to the largest tool limit (Compress PDF). Each tool then checks its own limit.
+const MAX_MB_COMPUTER = 300;
+const MAX_MB_PHONE = 100;
 
 export default function HomeDropzone() {
   const router = useRouter();
@@ -19,12 +22,13 @@ export default function HomeDropzone() {
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const maxMB = useDeviceLimitMB(MAX_MB_COMPUTER, MAX_MB_PHONE);
 
   async function handleFiles(added: File[]) {
     setError("");
     if (added.length === 0) return;
-    if (added.some((f) => f.size > MAX_MB * 1024 * 1024)) {
-      setError(`Files must be under ${MAX_MB} MB each.`);
+    if (added.some((f) => f.size > maxMB * 1024 * 1024)) {
+      setError(`Files must be under ${maxMB} MB each.`);
       return;
     }
     const kinds = await Promise.all(added.map(detectFileKind));

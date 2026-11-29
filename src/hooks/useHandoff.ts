@@ -5,13 +5,14 @@
 import { useEffect, useRef } from "react";
 import { takeHandedOffFiles } from "@/lib/handoff";
 
-export function useHandoff(onFiles: (files: File[]) => void) {
+export function useHandoff(onFiles: (files: File[]) => void, enabled = true) {
   const callback = useRef(onFiles);
   useEffect(() => {
     callback.current = onFiles;
   });
 
   useEffect(() => {
+    if (!enabled) return; // leave the files for the component that should take them
     // setTimeout: in development React runs effects twice; taking the files
     // inside the timer makes sure they are picked up exactly once.
     const t = setTimeout(() => {
@@ -19,5 +20,5 @@ export function useHandoff(onFiles: (files: File[]) => void) {
       if (files.length > 0) callback.current(files);
     }, 0);
     return () => clearTimeout(t);
-  }, []);
+  }, [enabled]);
 }

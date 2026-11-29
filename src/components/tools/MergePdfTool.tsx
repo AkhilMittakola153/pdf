@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ExternalLink, Loader2, RotateCcw } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import NextSteps from "@/components/NextSteps";
-import { useHandoff } from "@/hooks/useHandoff";
 import { blobToFile } from "@/lib/handoff";
 import { STICKY_ACTIONS } from "@/lib/ui";
 import FileList from "@/components/FileList";
@@ -64,9 +63,6 @@ export default function MergePdfTool() {
     }
   }
 
-  // Files sent from the homepage or another tool
-  useHandoff((files) => handleFiles(files.slice(0, MAX_FILES)));
-
   function startOver() {
     clearResult();
     clear();
@@ -114,7 +110,7 @@ export default function MergePdfTool() {
 
   return (
     <div className="space-y-6">
-      <Dropzone
+      <Dropzone pickUpHandoff
         accept={["pdf"]}
         currentCount={items.length}
         maxFiles={MAX_FILES}

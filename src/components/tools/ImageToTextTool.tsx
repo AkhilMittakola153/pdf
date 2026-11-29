@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, ScanText } from "lucide-react";
 import Dropzone from "@/components/Dropzone";
 import { OcrLanguagePicker, OcrProgressBar } from "@/components/OcrControls";
-import { useHandoff } from "@/hooks/useHandoff";
 import { downloadBlob } from "@/lib/download";
 import { displayName } from "@/lib/files";
 import { ocrImages, type OcrProgress } from "@/lib/ocr";
@@ -37,8 +36,6 @@ export default function ImageToTextTool() {
     setError("");
     setProgress(null);
   }
-
-  useHandoff((f) => choose(f));
 
   async function start() {
     const id = ++run.current;
@@ -78,7 +75,7 @@ export default function ImageToTextTool() {
   return (
     <div className="space-y-6">
       {files.length === 0 ? (
-        <Dropzone
+        <Dropzone pickUpHandoff
           accept={["jpeg", "png", "webp"]}
           multiple
           maxFiles={MAX_IMAGES}
