@@ -1,0 +1,42 @@
+# PDF Suite (pdfsuite.in)
+
+Free PDF + image tools. Static Next.js site; ALL file processing runs in the browser.
+Core promise: "files never leave your device". Never add a feature that uploads files without an explicit opt-in.
+
+## Stack
+- Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4. `output: "export"` (static HTML in out/; no server, no API routes, no next/image optimisation).
+- Hosting: Cloudflare Pages, auto-deploy on push to `main` (GitHub). Domain pdfsuite.in.
+- Only backend: `functions/api/summarize.js` (Cloudflare Pages Function, Workers AI binding `AI`). Doesn't run on `npm run dev`.
+- No DB, no auth. AdSense (layout.tsx + public/ads.txt). Next.js 16 differs from older versions: read node_modules/next/dist/docs before using unfamiliar APIs (see AGENTS.md).
+
+## Commands
+- `npm run dev` / `npm run build` (both first copy the PDF.js worker to public/pdfjs via `predev`/`prebuild`).
+- Don't run dev and build at the same time. `npx serve out` previews the production build. `npm start` doesn't work.
+- No automated tests: verify with `npx tsc --noEmit`, `npm run lint`, `npm run build`, then manual testing.
+
+## Architecture
+- Tool = `app/<slug>/page.tsx` (metadata via `pageMeta`, steps, FAQs, `<ToolPage>`) + `components/tools/<Name>Tool.tsx` ("use client" UI) + `lib/<feature>.ts` (pure logic, no React).
+- `lib/tools.ts` is the single registry (menus, homepage, footer, related tools, NextSteps, sitemap, search). New tool -> add an entry with a `rank`; don't reorder the list.
+- Uploads go through `Dropzone` -> `validateFiles` (magic-byte type check, size, count). Per-tool `maxSizeMB` is set in each tool.
+- Files pass between pages in memory: `lib/handoff.ts`, `useHandoff`, `NextSteps`, `HomeDropzone`. (Handed-off files skip the receiving tool's Dropzone validation.)
+- PDF reading/rendering: `lib/pdfRender.ts` (PDF.js, worker at /pdfjs/pdf.worker.min.js; always call `close()`). PDF writing: pdf-lib, dynamically imported.
+- Shared hooks: `useFileItems` (multi-file lists), `usePdfPages` (thumbnails), `usePdfEditorPages` (editor). Edit + Sign share `components/editor/PdfEditor.tsx`.
+- Guides: data in `lib/guides.ts`, rendered by `app/guides/[slug]`; linked to tools via the `tool` href.
+- Site constants: `lib/site.ts`. SEO helpers: `lib/seo.ts`.
+
+## Conventions
+- Lazy-load heavy libraries (`await import("pdf-lib")`, pdfjs, tesseract.js, jszip).
+- Long tasks take `onProgress(done,total)` + `isCancelled()`, yield with `setTimeout(0)`, and return `null` when cancelled.
+- Free memory: revoke every object URL, set canvas width/height to 0, close PDF.js docs.
+- Plain-English visitor error messages (`describePdfError`, `describePdfjsError`). Output names via `safeDownloadName`.
+- Tailwind only; blue = PDF, emerald = image (`GROUP_COLOR`); `STICKY_ACTIONS` for action rows; keep aria/role attributes.
+- Each file starts with a short comment explaining its purpose.
+
+## Known limits / gotchas
+- Canvas limit 16.7 MP (`MAX_CANVAS_AREA`); pdf-lib can't open encrypted PDFs; Helvetica can't encode Indic text.
+- PDF.js v6 has no `isEvalSupported` option.
+- The browser extension hydration warning is handled by `suppressHydrationWarning` on <html>.
+
+## Working rules
+- Inspect the existing implementation before changing anything; preserve behaviour; make minimal changes.
+- After changes: type-check, build, and test the affected tool by hand (desktop and mobile width).
