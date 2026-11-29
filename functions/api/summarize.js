@@ -8,18 +8,11 @@
 // Tried in order: if one model fails or is retired, the next is used.
 const MODELS = ["@cf/meta/llama-3.1-8b-instruct-fast", "@cf/meta/llama-3.1-8b-instruct", "@cf/meta/llama-3.2-3b-instruct"];
 const MAX_CHARS = 12000; // keeps each request small and inside the free daily allowance
+const MAX_BODY_BYTES = 64 * 1024; // 12,000 characters of text fit easily; anything bigger is refused unread
 
-// Only your own site may call this. Put your Cloudflare Pages project name here
-// (the part before ".pages.dev"), so preview deployments work too.
-const PAGES_PROJECT = "https://pdfsuite-ey2.pages.dev";
+// Only your own site may call this (requests to other hostnames, such as
+// *.pages.dev previews, are refused below as well).
 const ALLOWED = ["https://pdfsuite.in", "https://www.pdfsuite.in"];
-
-function allowed(origin) {
-  const o = origin.toLowerCase();
-  if (ALLOWED.includes(o)) return true;
-  const m = o.match(/^https:\/\/(?:[a-z0-9-]+\.)?([a-z0-9-]+)\.pages\.dev$/);
-  return Boolean(m && m[1] === PAGES_PROJECT.toLowerCase());
-}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -31,15 +24,23 @@ function json(data, status = 200) {
 export async function onRequestPost({ request, env }) {
   const host = new URL(request.url).hostname;
   if (host !== "pdfsuite.in" && host !== "www.pdfsuite.in") return json({ error: "Not allowed." }, 403);
-  if (!allowed(request.headers.get("Origin") || "")) return json({ error: "Not allowed." }, 403);
+  if (!ALLOWED.includes((request.headers.get("Origin") || "").toLowerCase())) return json({ error: "Not allowed." }, 403);
+  // The site always sends JSON. Other websites can't send JSON from a visitor's browser without our permission (CORS).
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) {
+    return json({ error: "Bad request." }, 415);
+  }
+  if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413);
   if (!env.AI) return json({ error: "Cloud AI is not set up on this site yet." }, 503);
 
   let body;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return json({ error: "Request too large." }, 413); // no Content-Length header sent
+    body = JSON.parse(raw);
   } catch {
     return json({ error: "Bad request." }, 400);
   }
+  if (!body || typeof body !== "object") return json({ error: "Bad request." }, 400);
 
   const text = typeof body.text === "string" ? body.text.slice(0, MAX_CHARS) : "";
   if (text.trim().length < 200) return json({ error: "There isn't enough text to summarise." }, 400);
@@ -79,8 +80,7 @@ export async function onRequestPost({ request, env }) {
       error: limit
         ? "Today's free AI limit has been reached. Please try again tomorrow."
         : "The AI service couldn't create a summary right now. Please try again later.",
-      detail: lastError.slice(0, 300),
-    },
+    }, // the technical reason is in the Cloudflare logs (console.error above), not sent to the browser
     503,
   );
 }
