@@ -141,6 +141,8 @@ export async function summarizeInCloud(
     throw new Error("Could not reach the AI service. Check your internet connection.");
   }
   if (res.status === 404 || res.status === 405) throw new Error("Cloud AI isn't available here (it only works on the live site).");
+  // Cloudflare's rate limit rule answers with its own page, not our JSON
+  if (res.status === 429) throw new Error("Too many requests. Please wait a few seconds and try again.");
   const data = (await res.json().catch(() => ({}))) as { summary?: string; error?: string };
   if (!res.ok || !data.summary) throw new Error(data.error || "The AI service could not create a summary.");
   return { summary: data.summary, truncated: text.length > CLOUD_MAX_CHARS };
