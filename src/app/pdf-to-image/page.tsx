@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: "Can I convert password-protected PDFs?",
-    a: "Not yet. Remove the password in your PDF reader first, then convert the unlocked file.",
+    a: "Yes, if you know the password: unlock it first with Unlock PDF (free, and the file stays on your device), then convert the unlocked file.",
   },
   {
     q: "Is there a page limit?",

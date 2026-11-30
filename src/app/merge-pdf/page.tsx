@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: "Can I merge password-protected PDFs?",
-    a: "Not yet. Remove the password in your PDF reader first, then merge the unlocked file.",
+    a: "Yes, if you know the password: unlock it first with Unlock PDF (free, and the file stays on your device), then merge the unlocked file.",
   },
   {
     q: "How many files can I merge?",

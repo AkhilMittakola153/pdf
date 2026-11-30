@@ -56,7 +56,7 @@ export function passwordProblem(e: unknown): "need" | "wrong" | null {
 
 export function describePdfjsError(e: unknown): string {
   const name = e instanceof Error ? e.name : "";
-  if (name === "PasswordException") return "This PDF is password-protected. Remove the password first, then try again.";
+  if (name === "PasswordException") return "This PDF is password-protected. Unlock it first with Unlock PDF, then try again.";
   if (name === "InvalidPDFException") return "This file is damaged or not a valid PDF.";
   return "This PDF could not be opened.";
 }

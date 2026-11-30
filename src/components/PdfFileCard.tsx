@@ -9,7 +9,7 @@ export default function PdfFileCard({
   disabled = false,
 }: {
   file: File;
-  pageCount: number;
+  pageCount?: number; // leave out when the pages can't be counted yet (e.g. a locked PDF)
   onReset: () => void;
   disabled?: boolean;
 }) {
@@ -21,7 +21,8 @@ export default function PdfFileCard({
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-slate-900">{displayName(file.name)}</p>
         <p className="text-sm text-slate-500">
-          {pageCount} page{pageCount === 1 ? "" : "s"} · {formatBytes(file.size)}
+          {pageCount !== undefined && `${pageCount} page${pageCount === 1 ? "" : "s"} · `}
+          {formatBytes(file.size)}
         </p>
       </div>
       <button

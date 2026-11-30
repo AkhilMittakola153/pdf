@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, FilePen, Frame, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -266,6 +266,19 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 13,
     keywords: "a4 letter page size",
+  },
+  {
+    name: "Unlock PDF",
+    href: "/unlock-pdf",
+    description: "Remove the password from a PDF you can open, such as a bank statement.",
+    short: "Remove a PDF password",
+    icon: LockOpen,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 16,
+    isNew: true,
+    keywords: "password remove decrypt protected bank statement aadhaar payslip restriction",
   },
   {
     name: "Crop PDF",

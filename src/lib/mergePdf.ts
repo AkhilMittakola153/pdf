@@ -4,7 +4,7 @@ import { SITE } from "@/lib/site";
 /** Turn pdf-lib errors into a short message a visitor understands. */
 export function describePdfError(e: unknown): string {
   const msg = e instanceof Error ? e.message.toLowerCase() : "";
-  if (msg.includes("encrypt")) return "is password-protected. Remove the password first, then try again.";
+  if (msg.includes("encrypt")) return "is password-protected. Unlock it first with Unlock PDF, then try again.";
   return "is damaged or not a valid PDF.";
 }
 

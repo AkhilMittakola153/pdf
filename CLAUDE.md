@@ -20,6 +20,8 @@ Core promise: "files never leave your device". Never add a feature that uploads 
 - Uploads go through `Dropzone` -> `validateFiles` (magic-byte type check, size, count). Per-tool `maxSizeMB` is set in each tool.
 - Files pass between pages in memory: `lib/handoff.ts`, `NextSteps`, `HomeDropzone`. The receiving tool's main `<Dropzone pickUpHandoff>` takes them and runs the same checks as an upload (only one Dropzone per tool may have `pickUpHandoff`).
 - Device-dependent limits: `useDeviceLimitMB(computerMB, phoneMB)` (`hooks/useDeviceLimit.ts`, `isLowMemoryDevice` in lib/files.ts). Only Compress PDF (300/100 MB) and HomeDropzone use it; other tools keep fixed limits.
+- Unlock PDF uses qpdf (WebAssembly, `@neslinesli93/qpdf-wasm`), copied to `public/qpdf/` by `scripts/copy-qpdf.mjs` (predev/prebuild) and loaded as a plain `<script>` in `lib/unlockPdf.ts`. Never import it through the bundler (it contains Node-only `require("fs")`). qpdf can leave a partial output file on failure: trust the exit code (0 or 3 = OK).
+- Crop PDF sets each page's CropBox (`cropPdf` in lib/pdfPages.ts) using `usePdfEditorPages` view converters; content outside is hidden, not removed.
 - PDF reading/rendering: `lib/pdfRender.ts` (PDF.js, worker at /pdfjs/pdf.worker.min.js; always call `close()`). PDF writing: pdf-lib, dynamically imported.
 - Shared hooks: `useFileItems` (multi-file lists), `usePdfPages` (thumbnails), `usePdfEditorPages` (editor). Edit + Sign share `components/editor/PdfEditor.tsx`.
 - Guides: data in `lib/guides.ts`, rendered by `app/guides/[slug]`; linked to tools via the `tool` href.
