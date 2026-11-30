@@ -52,12 +52,12 @@ export default function SignatureTool() {
 
   // Re-clean shortly after any change
   useEffect(() => {
-    setResult("");
-    if (!photo) {
-      setCleaned(null);
-      return;
-    }
     const t = setTimeout(() => {
+      setResult("");
+      if (!photo) {
+        setCleaned(null);
+        return;
+      }
       try {
         setCleaned(cleanSignature(photo.source, photo.crop, { sensitivity, ink, removeSpecks }));
         setError("");
@@ -65,7 +65,7 @@ export default function SignatureTool() {
         setCleaned(null);
         setError(e instanceof Error ? e.message : "Something went wrong.");
       }
-    }, 150);
+    }, photo ? 150 : 0);
     return () => clearTimeout(t);
   }, [photo, sensitivity, ink, removeSpecks]);
 

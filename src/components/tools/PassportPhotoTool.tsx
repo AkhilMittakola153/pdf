@@ -81,24 +81,24 @@ export default function PassportPhotoTool() {
   const printable = size?.unit === "mm" ? { w: size.w, h: size.h } : null;
   const sheet = useMemo(() => (printable ? sheetLayout(printable, paper, copies) : null), [printable?.w, printable?.h, paper, copies]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep the crop box in the chosen photo shape
-  useEffect(() => {
+  // Keep the crop box in the chosen photo shape (adjusted during render, as React recommends)
+  const [prevAspect, setPrevAspect] = useState(aspect);
+  if (aspect !== prevAspect) {
+    setPrevAspect(aspect);
     setPhoto((p) => (p ? { ...p, crop: reshape(p.crop, p.source, aspect) } : p));
-  }, [aspect]);
+  }
 
   // Copies can't exceed what fits on the paper
-  useEffect(() => {
-    if (sheet && copies > sheet.max) setCopies(sheet.max);
-  }, [sheet, copies]);
+  if (sheet && copies > sheet.max) setCopies(sheet.max);
 
   // Draw the finished photo and (for printed sizes) a small sheet preview
   useEffect(() => {
-    setResult("");
-    if (!photo || !out) {
-      setSheetPreview("");
-      return;
-    }
     const t = setTimeout(async () => {
+      setResult("");
+      if (!photo || !out) {
+        setSheetPreview("");
+        return;
+      }
       try {
         const canvas = renderPhoto(photo.source, photo.crop, out.w, out.h, adjust);
         const view = photoView.current;
@@ -118,7 +118,7 @@ export default function PassportPhotoTool() {
       } catch {
         setSheetPreview("");
       }
-    }, 120);
+    }, photo && out ? 120 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [photo, out?.w, out?.h, adjust, paper, copies, cutLines, printable?.w, printable?.h]);

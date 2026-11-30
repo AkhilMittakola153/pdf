@@ -32,7 +32,7 @@ export default function PdfToTextTool() {
   useEffect(() => () => void run.current++, []); // stop reading if the user leaves the page
 
   const total = pages?.length ?? 0;
-  const pageCount = useRef(0);
+  const [pageCount, setPageCount] = useState(0);
   const selected = range.trim() && !usedOcr ? parsePageRange(range, total) : null;
   const rangeInvalid = range.trim() !== "" && selected === null;
   const text = pages ? joinPages(pages, selected, markers) : "";
@@ -58,7 +58,7 @@ export default function PdfToTextTool() {
       );
       if (id !== run.current) return;
       passwordUsed.current = pw;
-      pageCount.current = result.length;
+      setPageCount(result.length);
       setLocked(null);
       setPassword("");
       setPages(result);
@@ -72,7 +72,7 @@ export default function PdfToTextTool() {
     }
   }
 
-  const ocrRangeInvalid = ocrRange.trim() !== "" && parsePageRange(ocrRange, pageCount.current) === null;
+  const ocrRangeInvalid = ocrRange.trim() !== "" && parsePageRange(ocrRange, pageCount) === null;
 
   async function runOcr() {
     if (!file) return;
@@ -235,19 +235,19 @@ export default function PdfToTextTool() {
                 <ScanText className="h-5 w-5" aria-hidden="true" /> Read text with OCR
               </h3>
               <OcrLanguagePicker value={langs} onChange={setLangs} disabled={!!ocrProgress} />
-              {pageCount.current > 1 && (
+              {pageCount > 1 && (
                 <label className="block text-sm font-medium text-slate-700">
                   Pages (optional)
                   <input
                     value={ocrRange}
                     onChange={(e) => setOcrRange(e.target.value)}
                     disabled={!!ocrProgress}
-                    placeholder={`e.g. 1-3 (all ${pageCount.current})`}
+                    placeholder={`e.g. 1-3 (all ${pageCount})`}
                     className="mt-1 block w-48 rounded-lg border border-slate-300 px-3 py-2 text-base"
                   />
                 </label>
               )}
-              {ocrRangeInvalid && <p className="text-sm text-amber-700">Use page numbers from 1 to {pageCount.current}, like 1-3, 5.</p>}
+              {ocrRangeInvalid && <p className="text-sm text-amber-700">Use page numbers from 1 to {pageCount}, like 1-3, 5.</p>}
               <p className="text-xs text-slate-500">
                 Runs on your device: the PDF is not uploaded. The first time, each language&apos;s data (a few MB) is downloaded once.
                 Each page takes a few seconds, longer on phones.

@@ -113,9 +113,8 @@ export default function IdCardTool() {
   useEffect(() => () => void pdfRef.current?.close(), []);
 
   // If the chosen number of copies no longer fits, pick the largest that does
-  useEffect(() => {
-    if (!allowedCopies.includes(copies)) setCopies(allowedCopies[allowedCopies.length - 1] ?? 1);
-  }, [allowedCopies, copies]);
+  // (adjusted during render, as React recommends, instead of in an effect)
+  if (!allowedCopies.includes(copies)) setCopies(allowedCopies[allowedCopies.length - 1] ?? 1);
 
   function cardInput(side: Side): CardInput | null {
     const s = slots[side];
@@ -125,11 +124,11 @@ export default function IdCardTool() {
   // Small preview of the A4 page, redrawn shortly after any change
   useEffect(() => {
     const front = cardInput("front");
-    if (!front) {
-      setPreview("");
-      return;
-    }
     const t = setTimeout(() => {
+      if (!front) {
+        setPreview("");
+        return;
+      }
       try {
         const canvas = composePage({ front, back: hasBack ? cardInput("back") : null }, settings, 45);
         setPreview(canvas.toDataURL("image/jpeg", 0.85));
@@ -137,7 +136,7 @@ export default function IdCardTool() {
       } catch {
         setPreview("");
       }
-    }, 150);
+    }, front ? 150 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slots, hasBack, shape, arrangement, copies, colour, cutLines]);
@@ -632,10 +631,11 @@ function CardMaskEditor({
   const start = useRef<{ x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<Rect | null>(null);
 
+  const { source, crop, masks } = input; // redraw only when these change, not on every new input object
   useEffect(() => {
     const view = canvasRef.current;
     if (!view) return;
-    const card = renderCard(input, shape, grayscale, 120);
+    const card = renderCard({ source, crop, masks }, shape, grayscale, 120);
     view.width = card.width;
     view.height = card.height;
     const ctx = view.getContext("2d");
@@ -646,7 +646,7 @@ function CardMaskEditor({
       ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
       ctx.fillRect(draft.x * view.width, draft.y * view.height, draft.w * view.width, draft.h * view.height);
     }
-  }, [input.source, input.crop, input.masks, shape, grayscale, draft]);
+  }, [source, crop, masks, shape, grayscale, draft]);
 
   function point(e: PointerEvent<HTMLCanvasElement>) {
     const r = e.currentTarget.getBoundingClientRect();
