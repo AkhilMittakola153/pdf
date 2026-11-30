@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, FilePen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, FilePen, Frame, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -266,6 +266,19 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 13,
     keywords: "a4 letter page size",
+  },
+  {
+    name: "Crop PDF",
+    href: "/crop-pdf",
+    description: "Trim margins or cut pages down to the area you need.",
+    short: "Trim margins and crop pages",
+    icon: Frame,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 15,
+    isNew: true,
+    keywords: "trim margin cut page area",
   },
   {
     name: "Rotate PDF",

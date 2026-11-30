@@ -119,3 +119,68 @@ export async function organizePdf(file: File, pages: { page: number; rotate: num
   });
   return toBlob(await out.save({ useObjectStreams: true }));
 }
+
+/** Crop area as fractions (0–1) of the page as it is shown, measured from the top-left corner. */
+export type CropFrac = { x: number; y: number; w: number; h: number };
+
+/** Page size as shown on screen (points) and a converter to PDF coordinates (from usePdfEditorPages). */
+type PageView = { width: number; height: number; toPdf: (x: number, y: number) => number[] };
+
+/**
+ * Crop pages by setting each page's crop box (the visible area). Lossless:
+ * nothing is redrawn. The same fractions are used on every chosen page, so
+ * pages of different sizes are cropped proportionally. Content outside the
+ * box is hidden, not deleted. `pages` = 1-based page numbers, or null for all.
+ */
+export async function cropPdf(file: File, crop: CropFrac, pages: number[] | null, views: PageView[]): Promise<Blob> {
+  const doc = await loadPdf(file);
+  const targets = pages ?? doc.getPageIndices().map((i) => i + 1);
+  for (const p of targets) {
+    const v = views[p - 1];
+    if (!v) continue;
+    // Two opposite corners on screen → PDF coordinates (handles rotated pages and offset boxes)
+    const [x1, y1] = v.toPdf(crop.x * v.width, crop.y * v.height);
+    const [x2, y2] = v.toPdf((crop.x + crop.w) * v.width, (crop.y + crop.h) * v.height);
+    doc.getPage(p - 1).setCropBox(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+  }
+  doc.setProducer(`${SITE.name} (pdf-lib)`);
+  return toBlob(await doc.save({ useObjectStreams: true }));
+}
+
+/**
+ * Find the printed area of a rendered page: the smallest box around everything
+ * that isn't (nearly) white, plus a small margin. Returns null for a blank page.
+ */
+export function findContentBox(canvas: HTMLCanvasElement, padding = 0.015): CropFrac | null {
+  const scale = Math.min(1, 400 / canvas.width); // a small copy is enough and fast
+  const w = Math.max(1, Math.round(canvas.width * scale));
+  const h = Math.max(1, Math.round(canvas.height * scale));
+  const small = document.createElement("canvas");
+  small.width = w;
+  small.height = h;
+  const ctx = small.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(canvas, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h).data;
+  small.width = small.height = 0;
+
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const light = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      if (light < 235) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const x0 = Math.max(0, minX / w - padding);
+  const y0 = Math.max(0, minY / h - padding);
+  const x1 = Math.min(1, (maxX + 1) / w + padding);
+  const y1 = Math.min(1, (maxY + 1) / h + padding);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
