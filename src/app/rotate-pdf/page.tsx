@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Rotate PDF Online – Turn Pages the Right Way Up",
   description:
-    "Rotate all pages or single pages of a PDF left or right and save it permanently. Free, lossless and private: your PDF never leaves your device.",
+    "Rotate PDF pages left, right or upside down, switch landscape and portrait, and save it permanently. Free, lossless and private: your PDF never leaves your device.",
   path: "/rotate-pdf",
 });
 
@@ -28,6 +28,14 @@ const faqs = [
   {
     q: "Is the rotation permanent?",
     a: "Yes. The saved PDF opens with the new orientation in any PDF reader, on any device.",
+  },
+  {
+    q: "How do I change a PDF from landscape to portrait?",
+    a: "If the page is sideways, rotate it 90° here and save. If the page reads correctly but is wide and you need it on an upright A4 page, use Resize PDF with A4 and Portrait instead.",
+  },
+  {
+    q: "How do I fix an upside-down page?",
+    a: "Tap the page twice to turn it 180°, then click Save PDF.",
   },
   {
     q: "Can I rotate only some pages?",

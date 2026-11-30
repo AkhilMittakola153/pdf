@@ -22,6 +22,220 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   {
+    slug: "fill-pdf-form-online",
+    title: "How to Fill a PDF Form Online and Save It (Free)",
+    description:
+      "Type into a fillable PDF form, tick boxes and pick options, then save the completed form. Works on phone or computer, free, and your details are never uploaded.",
+    tool: "/fill-pdf-form",
+    toolName: "Fill PDF Form",
+    published: "2026-11-30",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Banks, colleges, offices and government departments often send forms as PDFs. Many of them are fillable: they have boxes you can type into. You don't need to print the form, fill it by hand and scan it again. You can fill it in your browser and download a finished copy.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the Fill PDF Form tool and add your PDF form.",
+          "The form's fields are highlighted on the page. Tap a box and type your answer.",
+          "Tick checkboxes and choose options from lists or round buttons where the form has them.",
+          "Optionally tick “Lock the answers” so nobody can change them later.",
+          "Tap Download filled PDF and check the saved file before you send it.",
+        ],
+      },
+      { type: "h2", text: "Is my PDF fillable?" },
+      {
+        type: "p",
+        text: "If the tool says “No fillable fields found”, the PDF is a flat document: the boxes are only printed lines. You can still fill it: open it in Edit PDF and add text anywhere on the page, then add the date or your signature if needed.",
+      },
+      { type: "h2", text: "Should I lock the answers?" },
+      {
+        type: "list",
+        items: [
+          "Lock the answers when you are sending the final form. The fields become normal text, so they look the same in every PDF reader and can't be changed by mistake.",
+          "Leave them unlocked if you, or someone else, still needs to correct an answer later.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Form fields use a standard PDF font that supports English letters, numbers and common symbols. Type “Rs.” instead of ₹. The tool warns you before saving if a character can't be used.",
+      },
+      { type: "h2", text: "Does it work on a phone?" },
+      {
+        type: "p",
+        text: "Yes. Open the tool in your phone's browser, tap a field to type, and download the completed PDF. No app or account is needed.",
+      },
+      {
+        type: "p",
+        text: "Forms often contain personal details such as your address, phone number or ID numbers. The form is filled inside your browser and never uploaded, so those details stay on your device.",
+      },
+    ],
+  },
+  {
+    slug: "pdf-landscape-to-portrait",
+    title: "How to Change a PDF from Landscape to Portrait (and Back)",
+    description:
+      "Turn sideways or upside-down PDF pages the right way up, or fit wide pages onto portrait A4. Free, works on phone or computer, and the PDF is never uploaded.",
+    tool: "/rotate-pdf",
+    toolName: "Rotate PDF",
+    published: "2026-11-30",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "“Landscape to portrait” can mean two different things. Pick the one that matches your PDF.",
+      },
+      {
+        type: "list",
+        items: [
+          "The page is sideways or upside down, so you have to tilt your head to read it. This is common with scans and phone photos. Rotate the page.",
+          "The page reads correctly but is wide, like a spreadsheet, and you need it on a normal upright A4 page. Resize the page to portrait instead.",
+        ],
+      },
+      { type: "h2", text: "1. Rotate sideways or upside-down pages" },
+      {
+        type: "steps",
+        items: [
+          "Open the Rotate PDF tool and drop in your PDF.",
+          "Tap a page to turn it 90° to the right. Tap twice to fix an upside-down page.",
+          "Use the arrows under a page to turn it left or right, or All left / All right to turn every page at once.",
+          "Click Save PDF. The new orientation is permanent and opens the same way in every PDF reader.",
+        ],
+      },
+      { type: "h2", text: "2. Put wide pages on portrait A4" },
+      {
+        type: "steps",
+        items: [
+          "Open the Resize PDF tool and drop in your PDF.",
+          "Choose A4 as the page size and Portrait as the orientation.",
+          "Check the preview: the content is scaled down to fit the upright page, with white space above and below.",
+          "Save and download the resized PDF.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "To go the other way, from portrait to landscape, use the same tools: rotate a page 90° in Rotate PDF, or choose Landscape in Resize PDF.",
+      },
+      { type: "h2", text: "Only some pages are wrong?" },
+      {
+        type: "p",
+        text: "Rotate PDF lets you turn single pages, so a document with one sideways page can be fixed without touching the rest. To also reorder or remove pages at the same time, use Organize PDF.",
+      },
+      {
+        type: "p",
+        text: "Rotating is lossless: text, images and fonts stay exactly the same and text remains selectable. Your PDF is processed on your device and never uploaded.",
+      },
+    ],
+  },
+  {
+    slug: "rearrange-pdf-pages",
+    title: "How to Rearrange Pages in a PDF: Reorder, Delete or Rotate",
+    description:
+      "Change the order of PDF pages, remove pages you don't need and fix sideways ones in one step. Free, on phone or computer, and never uploaded.",
+    tool: "/organize-pdf",
+    toolName: "Organize PDF",
+    published: "2026-11-30",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Scanned pages in the wrong order, a blank page in the middle, or one page upside down: all of these can be fixed in one go. Organize PDF shows every page as a thumbnail so you can arrange them the way you want and save a new file.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the Organize PDF tool and drop in your PDF.",
+          "Drag pages into the order you want. On a phone, use the left and right arrows under each page.",
+          "Tap the bin icon to remove a page, and the rotate icon to turn it.",
+          "Click Save PDF, then open the new file to check it and download it.",
+        ],
+      },
+      { type: "h2", text: "Made a mistake?" },
+      {
+        type: "list",
+        items: [
+          "Removed pages stay visible and greyed out until you save. Tap the undo icon to bring one back.",
+          "Use Reset to go back to the original order and start again.",
+          "Your original PDF is never changed. Saving always creates a new file.",
+        ],
+      },
+      { type: "h2", text: "Which tool should I use?" },
+      {
+        type: "list",
+        items: [
+          "Organize PDF: reorder, delete and rotate pages within one PDF.",
+          "Merge PDF: combine several PDFs into one. Merge first, then open the result in Organize PDF to arrange the pages.",
+          "Split PDF: save some pages as a separate PDF, or cut a long document into parts.",
+          "Rotate PDF: only turn pages, without changing their order.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Dragging works best with a mouse. On a phone, the arrows under each page are quicker and more precise.",
+      },
+      {
+        type: "p",
+        text: "Pages are copied exactly as they are, so text stays sharp and selectable. Everything happens in your browser, and the PDF never leaves your device.",
+      },
+    ],
+  },
+  {
+    slug: "summarize-pdf-with-ai",
+    title: "How to Summarize a PDF with AI for Free",
+    description:
+      "Get the key points or a short summary of a long PDF in seconds. Free, no sign-up, and private: made on your device when your browser supports it.",
+    tool: "/summarize-pdf",
+    toolName: "AI PDF Summarizer",
+    published: "2026-11-30",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Long reports, circulars, research papers and policy documents take time to read. An AI summary gives you the main points first, so you can decide what to read in full.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the AI PDF Summarizer and drop in your PDF.",
+          "Choose Key points (a short bullet list) or Short summary (a few sentences), and a length.",
+          "Click Summarise on this device.",
+          "If your browser can't summarise on your device, you can tick the box to use cloud AI instead.",
+          "Copy the summary or download it as a text file.",
+        ],
+      },
+      { type: "h2", text: "On your device or in the cloud?" },
+      {
+        type: "list",
+        items: [
+          "On your device: recent Chrome or Edge on a capable computer has AI built in. The summary is made on your computer and nothing is sent anywhere. The first time, the browser downloads its AI model once.",
+          "Cloud AI: works on phones and older computers. Only if you tick the box, the document's text (not the file itself) is sent to Cloudflare Workers AI to make the summary. It isn't stored. Don't use cloud mode for confidential documents.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Not sure why your computer can't summarise on the device? See our guide on checking on-device AI support. It usually comes down to memory, storage or the browser version.",
+      },
+      { type: "h2", text: "Good to know" },
+      {
+        type: "list",
+        items: [
+          "Scanned PDFs contain pictures of text, not real text, so they can't be summarised directly. Use PDF to Text with OCR to read the text first.",
+          "Very long documents are summarised from their first part. On-device mode reads much more text than cloud mode.",
+          "AI can miss details or make mistakes. Check important facts, numbers and dates in the original document.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The summarizer is free and needs no sign-up. By default your PDF never leaves your device.",
+      },
+    ],
+  },
+  {
     slug: "signature-for-online-forms",
     title: "How to Scan and Resize Your Signature for Online Forms (10–20 KB)",
     description:
@@ -806,9 +1020,22 @@ export const GUIDES: Guide[] = [
           "In “Split by ranges”, each comma-separated part becomes its own file.",
         ],
       },
+      { type: "h2", text: "Save just one page from a PDF" },
+      {
+        type: "steps",
+        items: [
+          "Open Split PDF and choose Extract pages.",
+          "Tap the one page you need, or type its number, for example 4.",
+          "Tap the button and download the new one-page PDF.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Need that page as a picture instead, for example to upload it as a JPG? Use PDF to Image and choose just that page.",
+      },
       {
         type: "tip",
-        text: "Want to reorder pages? Split the PDF into parts, then use “Continue with these files → Merge PDF”, arrange the parts in the new order, and merge.",
+        text: "Want to reorder pages or delete some instead? Use Organize PDF: drag pages into a new order, remove the ones you don't need, and save.",
       },
       {
         type: "p",
