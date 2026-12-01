@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Columns2, EyeOff, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Columns2, EyeOff, FileSearch, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -266,6 +266,19 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 13,
     keywords: "a4 letter page size",
+  },
+  {
+    name: "OCR PDF",
+    href: "/ocr-pdf",
+    description: "Make a scanned PDF searchable so you can find and copy its text.",
+    short: "Make scanned PDFs searchable",
+    icon: FileSearch,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 18,
+    isNew: true,
+    keywords: "searchable scan text recognition ocr hindi telugu copy find",
   },
   {
     name: "Redact PDF",

@@ -22,7 +22,7 @@ export const MAX_OCR_LANGS = 3;
 export type OcrProgress = { message: string; progress: number }; // progress 0–1 for the current step
 type Logger = { status: string; progress: number };
 
-const OCR_SCALE = 300 / 72; // render PDF pages at about 300 DPI, which OCR reads best
+export const OCR_SCALE = 300 / 72; // render PDF pages at about 300 DPI, which OCR reads best
 
 function describeStatus(status: string) {
   if (status.includes("traineddata")) return "Downloading language data (first time only)";
@@ -44,6 +44,12 @@ export async function createOcr(langs: string[], onProgress: (p: OcrProgress) =>
     async recognize(image: Blob | HTMLCanvasElement) {
       const { data } = await worker.recognize(image);
       return (data.text ?? "").replace(/\n{3,}/g, "\n\n").trim();
+    },
+    /** OCR an image and return a one-page PDF with only the invisible text layer (for searchable PDFs). */
+    async recognizePdf(image: Blob | HTMLCanvasElement) {
+      const { data } = await worker.recognize(image, { pdfTextOnly: true }, { pdf: true, text: false });
+      if (!data.pdf) throw new Error("The text layer could not be created.");
+      return new Uint8Array(data.pdf);
     },
     terminate: () => worker.terminate(),
   };
