@@ -411,14 +411,15 @@ export const GUIDES: Guide[] = [
         type: "steps",
         items: [
           "Open the Compress PDF tool and add your PDF.",
-          "Choose Strong and tap Compress PDF. Check the new size shown on screen.",
-          "Still above the limit? Choose Maximum and compress again. This suits scanned documents best.",
+          "Under Compress by, choose Target size.",
+          "Tap the form's limit (100 KB, 200 KB, 500 KB or 1 MB) or type your own, then tap Compress.",
+          "The tool tries stronger settings one by one and keeps the best-quality version that fits under the limit.",
           "Tap Open to make sure the text is still readable, then Download and upload it to the form.",
         ],
       },
       {
         type: "tip",
-        text: "Maximum turns each page into an image, like a scan. That's fine for certificates and ID proofs, but you can no longer select the text.",
+        text: "For strict limits the tool may turn pages into images, like a scan. That's fine for certificates and ID proofs, but you can no longer select the text. Untick the option if you need selectable text.",
       },
       { type: "h2", text: "Method 2: for very strict limits (1–2 page documents)" },
       {

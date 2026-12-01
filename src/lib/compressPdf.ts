@@ -31,12 +31,15 @@ export const LEVELS: Record<Level, { label: string; description: string; keepsTe
   },
 };
 
-// Image settings per level: longest side in pixels and JPEG quality (0–1)
-const IMAGE_SETTINGS = {
+type ImageSettings = { maxSide: number; quality: number }; // longest side in pixels, JPEG quality (0–1)
+type RasterSettings = { dpi: number; quality: number };
+
+// Image settings per level
+const IMAGE_SETTINGS: Record<"balanced" | "strong", ImageSettings> = {
   balanced: { maxSide: 2000, quality: 0.72 },
   strong: { maxSide: 1400, quality: 0.55 },
 };
-const RASTER = { dpi: 110, quality: 0.6 };
+const RASTER: RasterSettings = { dpi: 110, quality: 0.6 };
 
 const MIN_PIXELS = 40_000; // skip tiny images such as icons (about 200 × 200)
 
@@ -80,7 +83,7 @@ async function reencodeJpeg(bytes: Uint8Array, maxSide: number, quality: number)
 /** Balanced / Strong: shrink the JPEG images inside the PDF. */
 async function compressImages(
   file: File,
-  level: "balanced" | "strong",
+  settings: ImageSettings,
   onProgress: (done: number, total: number) => void,
   isCancelled: () => boolean,
 ): Promise<CompressResult | null> {
@@ -127,7 +130,7 @@ async function compressImages(
     .enumerateIndirectObjects()
     .filter(([, obj]) => obj instanceof PDFRawStream && isPlainJpeg(obj.dict));
 
-  const { maxSide, quality } = IMAGE_SETTINGS[level];
+  const { maxSide, quality } = settings;
   let shrunk = 0;
 
   for (let i = 0; i < images.length; i++) {
@@ -164,6 +167,7 @@ async function compressImages(
 /** Maximum: redraw each page as a JPEG image. */
 async function rasterize(
   file: File,
+  raster: RasterSettings,
   onProgress: (done: number, total: number) => void,
   isCancelled: () => boolean,
 ): Promise<CompressResult | null> {
@@ -184,7 +188,7 @@ async function rasterize(
       onProgress(p - 1, doc.numPages);
       const page = await doc.getPage(p);
       const vp = page.getViewport({ scale: 1 }); // page size in points
-      const r = await renderPage(doc, p, RASTER.dpi / 72, "image/jpeg", RASTER.quality);
+      const r = await renderPage(doc, p, raster.dpi / 72, "image/jpeg", raster.quality);
       const img = await out.embedJpg(await r.blob.arrayBuffer());
       out.addPage([vp.width, vp.height]).drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
     }
@@ -202,5 +206,70 @@ export function compressPdf(
   onProgress: (done: number, total: number) => void,
   isCancelled: () => boolean,
 ): Promise<CompressResult | null> {
-  return level === "maximum" ? rasterize(file, onProgress, isCancelled) : compressImages(file, level, onProgress, isCancelled);
+  return level === "maximum"
+    ? rasterize(file, RASTER, onProgress, isCancelled)
+    : compressImages(file, IMAGE_SETTINGS[level], onProgress, isCancelled);
+}
+
+// ---- Compress to a target size ("under 200 KB") ----
+
+type Step = { kind: "images"; settings: ImageSettings } | { kind: "raster"; settings: RasterSettings };
+
+/**
+ * Tried in order, gentlest first; the first result under the target wins, so
+ * the user gets the best quality that fits. Image steps keep text selectable;
+ * raster steps turn pages into pictures and are only used when allowed.
+ */
+const TARGET_STEPS: Step[] = [
+  { kind: "images", settings: IMAGE_SETTINGS.balanced },
+  { kind: "images", settings: { maxSide: 1600, quality: 0.6 } },
+  { kind: "images", settings: IMAGE_SETTINGS.strong },
+  { kind: "images", settings: { maxSide: 1100, quality: 0.45 } },
+  { kind: "images", settings: { maxSide: 850, quality: 0.35 } },
+  { kind: "raster", settings: RASTER },
+  { kind: "raster", settings: { dpi: 96, quality: 0.5 } },
+  { kind: "raster", settings: { dpi: 80, quality: 0.42 } },
+  { kind: "raster", settings: { dpi: 72, quality: 0.35 } },
+  { kind: "raster", settings: { dpi: 60, quality: 0.3 } }, // smallest that stays readable
+];
+
+export type TargetResult = {
+  blob: Blob;
+  reached: boolean; // under the target?
+  keepsText: boolean; // false if pages were turned into images
+  alreadySmall: boolean; // the original was already under the target
+};
+
+export async function compressToTarget(
+  file: File,
+  targetBytes: number,
+  allowRaster: boolean,
+  onStatus: (message: string) => void,
+  isCancelled: () => boolean,
+): Promise<TargetResult | null> {
+  if (file.size <= targetBytes) return { blob: file, reached: true, keepsText: true, alreadySmall: true };
+
+  const steps = TARGET_STEPS.filter((s) => allowRaster || s.kind === "images");
+  let best: { blob: Blob; keepsText: boolean } | null = null;
+  let noImages = false;
+
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    if (step.kind === "images" && noImages) continue; // no photos to shrink: only page redrawing can help
+    const attempt = `Try ${i + 1} of ${steps.length}`;
+    const out =
+      step.kind === "images"
+        ? await compressImages(file, step.settings, (d, t) => onStatus(`${attempt}: shrinking image ${Math.min(d + 1, t)} of ${t}…`), isCancelled)
+        : await rasterize(file, step.settings, (d, t) => onStatus(`${attempt}: redrawing page ${Math.min(d + 1, t)} of ${t}…`), isCancelled);
+    if (!out) return null; // cancelled
+    if (step.kind === "images" && out.imagesFound === 0) noImages = true;
+
+    const keepsText = step.kind === "images";
+    if (!best || out.blob.size < best.blob.size) best = { blob: out.blob, keepsText };
+    if (out.blob.size <= targetBytes) return { blob: out.blob, reached: true, keepsText, alreadySmall: false };
+  }
+
+  // Nothing fitted: return the smallest version made (never larger than the original)
+  if (!best || best.blob.size >= file.size) return { blob: file, reached: false, keepsText: true, alreadySmall: false };
+  return { blob: best.blob, reached: false, keepsText: best.keepsText, alreadySmall: false };
 }
