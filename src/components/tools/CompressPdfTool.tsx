@@ -152,7 +152,7 @@ export default function CompressPdfTool() {
 
   const targetBytes = toBytes(targetText, unit);
   const targetInvalid = mode === "target" && targetBytes < MIN_TARGET;
-  const targetLabel = formatBytes(targetBytes);
+  const targetLabel = formatBytes(targetBytes).replace(".0 ", " "); // "1 MB", not "1.0 MB"
 
   async function runTarget() {
     if (!file || targetInvalid) return;
@@ -173,7 +173,8 @@ export default function CompressPdfTool() {
         level,
         imagesFound: 0,
         imagesShrunk: 0,
-        name: safeDownloadName(`${baseName(file.name)}-under-${targetLabel.replace(/\s+/g, "")}`, "pdf"),
+        // Only promise "under 200KB" in the name when it really is
+        name: safeDownloadName(`${baseName(file.name)}-${out.reached ? `under-${targetLabel.replace(/\s+/g, "")}` : "compressed"}`, "pdf"),
         target: { bytes: targetBytes, reached: out.reached, keepsText: out.keepsText, alreadySmall: out.alreadySmall },
       });
       setStatus("");
@@ -458,7 +459,7 @@ export default function CompressPdfTool() {
       {result && file && result.target?.alreadySmall && (
         <div role="status" className="space-y-3 rounded-2xl border border-green-200 bg-green-50 p-5 text-sm text-slate-800">
           <p className="flex items-center gap-2 font-semibold text-green-800">
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> Already under {formatBytes(result.target.bytes)}
+            <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> Already under {targetLabel}
           </p>
           <p>Your PDF is {formatBytes(file.size)}, so it can be uploaded as it is. No compression needed.</p>
           <NextSteps files={[file]} kind="pdf" current="/compress-pdf" />
@@ -474,11 +475,11 @@ export default function CompressPdfTool() {
             <div className="min-w-0 flex-1">
               {result.target.reached ? (
                 <p className="flex items-center gap-2 text-2xl font-bold text-green-700">
-                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> Under {formatBytes(result.target.bytes)}
+                  <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> Under {targetLabel}
                 </p>
               ) : (
                 <p className="flex items-center gap-2 text-lg font-bold text-amber-800">
-                  <TriangleAlert className="h-5 w-5" aria-hidden="true" /> Couldn&apos;t get under {formatBytes(result.target.bytes)}
+                  <TriangleAlert className="h-5 w-5" aria-hidden="true" /> Couldn&apos;t get under {targetLabel}
                 </p>
               )}
               <p className="text-sm text-slate-700">

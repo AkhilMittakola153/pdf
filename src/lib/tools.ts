@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Columns2, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -330,6 +330,20 @@ export const TOOLS: Tool[] = [
     popular: true,
     exam: true,
     keywords: "reduce photo size kb shrink",
+  },
+  {
+    name: "Join Images",
+    href: "/join-images",
+    description: "Combine photos into one image: side by side, stacked or in a grid.",
+    short: "Combine photos into one JPG",
+    icon: Columns2,
+    group: "image",
+    accepts: "image",
+    multiple: true,
+    rank: 10,
+    isNew: true,
+    exam: true,
+    keywords: "merge combine photos front back collage one image",
   },
   {
     name: "Resize Image",
