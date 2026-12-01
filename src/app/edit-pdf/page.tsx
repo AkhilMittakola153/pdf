@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     q: "Is white-out safe for hiding confidential information?",
-    a: "No. White-out hides text visually, but the original text may still be copied or searched. Don't use it for passwords, account numbers or other secrets.",
+    a: "No. White-out hides text visually, but the original text may still be copied or searched. To really remove passwords, account numbers or other secrets, use Redact PDF.",
   },
   {
     q: "Can I type in Hindi or other languages?",

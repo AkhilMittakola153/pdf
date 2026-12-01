@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Columns2, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Columns2, EyeOff, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -266,6 +266,19 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 13,
     keywords: "a4 letter page size",
+  },
+  {
+    name: "Redact PDF",
+    href: "/redact-pdf",
+    description: "Permanently black out ID numbers, bank details or addresses.",
+    short: "Black out private details for good",
+    icon: EyeOff,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 17,
+    isNew: true,
+    keywords: "black out hide mask aadhaar account number censor remove sensitive",
   },
   {
     name: "Unlock PDF",

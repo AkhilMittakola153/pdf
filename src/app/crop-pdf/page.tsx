@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     q: "Is the cropped part deleted?",
-    a: "No, it is hidden. Every PDF reader shows only the cropped area, but the content outside it is still inside the file. Don't rely on cropping to remove private information before sharing a document.",
+    a: "No, it is hidden. Every PDF reader shows only the cropped area, but the content outside it is still inside the file. To remove private information before sharing a document, use Redact PDF instead.",
   },
   {
     q: "Can I crop only some pages?",
