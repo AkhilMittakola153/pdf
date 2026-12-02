@@ -132,7 +132,11 @@ export default function RepairPdfTool() {
               ? "The file's structure looks fine. We saved a cleanly rebuilt copy anyway, which can help if an app or upload form still rejects the original."
               : result.method === "rebuilt"
                 ? "The file's internal structure was rebuilt. Pages, text and images are kept as they were."
-                : `The file was too damaged to rebuild, so the readable pages were recovered as images (text can no longer be selected).${
+                : result.method === "salvaged"
+                  ? `The end of the file was missing, which often happens with an interrupted download. The complete pages were recovered with their text.${
+                      result.lostPages > 0 ? ` ${result.lostPages} page${result.lostPages === 1 ? " was" : "s were"} lost; download the original again if you need ${result.lostPages === 1 ? "it" : "them"}.` : ""
+                    }`
+                  : `The file was too damaged to rebuild, so the readable pages were recovered as images (text can no longer be selected).${
                     result.lostPages > 0 ? ` ${result.lostPages} page${result.lostPages === 1 ? " couldn't" : "s couldn't"} be recovered.` : ""
                   }`}
           </p>

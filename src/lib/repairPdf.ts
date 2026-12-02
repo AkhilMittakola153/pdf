@@ -1,8 +1,11 @@
 // Repair PDF: fixes PDFs that apps or upload forms reject as "damaged".
 // 1. Rebuild: pdf-lib reads the objects one by one (it doesn't trust the broken
 //    index), and saving writes a fresh, correct structure. Text stays selectable.
-// 2. If that fails but PDF.js can still show the pages (e.g. a cut-off
-//    download), the readable pages are redrawn as images into a new PDF.
+// 2. Salvage a cut-off file (e.g. an interrupted download): keep everything up
+//    to the last complete object, add the missing closing section, and copy
+//    only the pages whose content survived. Text stays selectable.
+// 3. If that fails but PDF.js can still show the pages, the readable pages
+//    are redrawn as images into a new PDF.
 // (qpdf's own recovery isn't available in the browser build; see lib/qpdf.ts.)
 import { describePdfjsError, openPdf, renderPage } from "@/lib/pdfRender";
 import { runQpdf } from "@/lib/qpdf";
@@ -10,15 +13,38 @@ import { SITE } from "@/lib/site";
 
 export type RepairResult = {
   blob: Blob;
-  method: "rebuilt" | "images";
+  method: "rebuilt" | "salvaged" | "images";
   damaged: boolean; // false = qpdf found no problems; a clean copy was made anyway
   pages: number; // pages in the repaired PDF
-  lostPages: number; // pages that couldn't be recovered (image method only)
+  lostPages: number; // pages that couldn't be recovered (salvaged and image methods)
 };
 
 const IMAGE_DPI = 150;
 
 const toFile = (bytes: Uint8Array, name: string) => new File([new Uint8Array(bytes)], name, { type: "application/pdf" });
+
+/** Bytes ↔ a "binary string" (one character per byte), so text searches work on any file. */
+function bytesToBinary(bytes: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return s;
+}
+function binaryToBytes(s: string): Uint8Array {
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
+  return out;
+}
+
+/** Cut-off file: keep up to the last complete object and add a closing trailer pointing to the catalog. */
+function closeTruncated(bytes: Uint8Array): Uint8Array | null {
+  const s = bytesToBinary(bytes);
+  const end = s.lastIndexOf("endobj");
+  if (end < 0) return null;
+  const head = s.slice(0, end + 6);
+  const catalog = [...head.matchAll(/(\d+)\s+(\d+)\s+obj\s*<<(?:(?!endobj)[\s\S])*?\/Type\s*\/Catalog/g)].pop();
+  if (!catalog) return null;
+  return binaryToBytes(`${head}\ntrailer\n<< /Root ${catalog[1]} ${catalog[2]} R >>\n%%EOF\n`);
+}
 
 /** Does PDF.js open this and find at least one page? Returns the page count, or 0. */
 async function opensFine(file: File): Promise<number> {
@@ -67,7 +93,47 @@ export async function repairPdf(
   }
   if (isCancelled()) return null;
 
-  // Method 2: redraw whatever pages can still be shown
+  // Method 2: salvage a cut-off file, keeping only pages whose content survived
+  onStatus("Recovering the complete pages…");
+  try {
+    const closed = closeTruncated(new Uint8Array(await file.arrayBuffer()));
+    if (closed) {
+      const { PDFName, PDFArray, PDFNumber } = await import("pdf-lib");
+      // updateMetadata false: otherwise new objects could take the numbers of missing ones
+      const src = await PDFDocument.load(closed, { updateMetadata: false, throwOnInvalidObject: false });
+      const complete: number[] = [];
+      src.getPages().forEach((page, i) => {
+        const ref = page.node.get(PDFName.of("Contents"));
+        const contents = ref ? src.context.lookup(ref) : undefined;
+        const parts = contents instanceof PDFArray ? contents.asArray().map((r) => src.context.lookup(r)) : [contents];
+        if (contents && parts.every(Boolean)) complete.push(i);
+      });
+      if (complete.length > 0) {
+        const out = await PDFDocument.create();
+        (await out.copyPages(src, complete)).forEach((p) => out.addPage(p));
+        out.setProducer(`${SITE.name} (pdf-lib)`);
+        const bytes = await out.save({ useObjectStreams: false });
+        const pages = await opensFine(toFile(bytes, file.name));
+        if (pages > 0) {
+          const declared = src.catalog.lookup(PDFName.of("Pages"));
+          const count = declared && "lookup" in declared ? (declared as { lookup: (n: unknown) => unknown }).lookup(PDFName.of("Count")) : undefined;
+          const total = count instanceof PDFNumber ? count.asNumber() : complete.length;
+          return {
+            blob: new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
+            method: "salvaged",
+            damaged: true,
+            pages,
+            lostPages: Math.max(0, total - pages),
+          };
+        }
+      }
+    }
+  } catch {
+    // fall through to method 3
+  }
+  if (isCancelled()) return null;
+
+  // Method 3: redraw whatever pages can still be shown
   let opened;
   try {
     opened = await openPdf(file);
