@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Columns2, EyeOff, FileSearch, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Columns2, EyeOff, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -266,6 +266,32 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 13,
     keywords: "a4 letter page size",
+  },
+  {
+    name: "Protect PDF",
+    href: "/protect-pdf",
+    description: "Add a password so only the people you choose can open your PDF.",
+    short: "Add a password to a PDF",
+    icon: LockKeyhole,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 19,
+    isNew: true,
+    keywords: "password lock encrypt secure payslip statement",
+  },
+  {
+    name: "Repair PDF",
+    href: "/repair-pdf",
+    description: "Fix a PDF that won't open or that a form says is damaged.",
+    short: "Fix damaged or corrupted PDFs",
+    icon: Wrench,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 20,
+    isNew: true,
+    keywords: "corrupt broken damaged fix recover cannot open",
   },
   {
     name: "OCR PDF",

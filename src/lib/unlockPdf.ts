@@ -1,39 +1,7 @@
-// Unlock PDF: removes a PDF's password and restrictions with qpdf (WebAssembly),
-// entirely in the browser. qpdf is loaded from /public/qpdf only when needed
-// (copied there by scripts/copy-qpdf.mjs), so other pages stay fast.
+// Unlock PDF: removes a PDF's password and restrictions with qpdf (WebAssembly,
+// see lib/qpdf.ts), entirely in the browser.
 
-type QpdfInstance = {
-  callMain: (args: string[]) => number;
-  FS: { writeFile: (path: string, data: Uint8Array) => void; readFile: (path: string) => Uint8Array };
-};
-type QpdfFactory = (opts: object) => Promise<QpdfInstance>;
-
-const QPDF_JS = "/qpdf/qpdf.js";
-const QPDF_WASM = "/qpdf/qpdf.wasm";
-
-let factory: Promise<QpdfFactory> | null = null;
-
-/** Load qpdf once, as a plain script (it is not bundled). */
-function loadQpdf(): Promise<QpdfFactory> {
-  if (!factory) {
-    factory = new Promise<QpdfFactory>((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = QPDF_JS;
-      s.async = true;
-      s.onload = () => {
-        const f = (window as unknown as { Module?: QpdfFactory }).Module;
-        if (typeof f === "function") resolve(f);
-        else reject(new Error("The unlock engine could not be started."));
-      };
-      s.onerror = () => reject(new Error("The unlock engine could not be loaded. Check your internet connection and try again."));
-      document.head.appendChild(s);
-    });
-    factory.catch(() => {
-      factory = null; // allow a retry
-    });
-  }
-  return factory;
-}
+import { runQpdf } from "@/lib/qpdf";
 
 export type PdfLockState = "none" | "locked";
 
@@ -57,21 +25,10 @@ export type UnlockResult = { ok: true; blob: Blob } | { ok: false; reason: "pass
  * one when opened. Returns reason "password" if a (correct) password is needed.
  */
 export async function unlockPdf(file: File, password?: string): Promise<UnlockResult> {
-  const create = await loadQpdf();
-  const qpdf = await create({ locateFile: () => QPDF_WASM, noInitialRun: true, print: () => {}, printErr: () => {} });
-  qpdf.FS.writeFile("/in.pdf", new Uint8Array(await file.arrayBuffer()));
-
   const args = ["/in.pdf", "--decrypt", "/out.pdf"];
   if (password) args.unshift(`--password=${password}`);
-  let code: number;
-  try {
-    code = qpdf.callMain(args);
-  } catch (e) {
-    code = typeof (e as { status?: unknown })?.status === "number" ? (e as { status: number }).status : 2;
-  }
-  // 0 = done, 3 = done with warnings (the file is still fine). qpdf may leave a
-  // partial output file when it fails, so the exit code decides, not the file.
-  if (code !== 0 && code !== 3) return { ok: false, reason: "password" };
-  const out = qpdf.FS.readFile("/out.pdf");
-  return { ok: true, blob: new Blob([new Uint8Array(out)], { type: "application/pdf" }) };
+  const { ok, output } = await runQpdf(file, args);
+  // Failure here means a (correct) password is needed
+  if (!ok || !output) return { ok: false, reason: "password" };
+  return { ok: true, blob: new Blob([new Uint8Array(output)], { type: "application/pdf" }) };
 }
