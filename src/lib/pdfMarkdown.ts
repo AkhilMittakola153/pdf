@@ -10,7 +10,7 @@ export type Inline = { text: string; bold?: boolean; italic?: boolean; href?: st
 export type MdBlock =
   | { type: "heading"; level: 1 | 2 | 3; inlines: Inline[] }
   | { type: "paragraph"; inlines: Inline[] }
-  | { type: "list"; ordered: boolean; items: { marker: string; inlines: Inline[] }[] }
+  | { type: "list"; ordered: boolean; items: { marker: string; inlines: Inline[]; depth?: number }[] }
   | { type: "table"; rows: string[][] }
   | { type: "pagebreak" };
 
@@ -21,7 +21,11 @@ export type MarkdownOptions = { removeHeaders: boolean; pageBreaks: boolean };
 
 type Line = { page: number; y: number; x0: number; x1: number; size: number; runs: RawItem[]; text: string };
 
-const BULLET = /^\s*([•◦▪▫●○■□►▶–—*·-])\s+/;
+// Bullet glyphs, Word's Symbol-font bullets (private-use characters) and Word's "o" sub-bullet
+const BULLET = /^\s*([•◦▪▫●○■□►▶–—*·\-\uf0b7\uf0a7\uf076\uf0d8]|o(?=\s+[A-Z0-9]))\s+/;
+const DASH = /^\s*[–—-]\s/;
+/** A line starting with a dash that only continues the sentence above (wrapped before "— and…"), not a list item. */
+const runOnDash = (n: Line, p: Line) => DASH.test(n.text) && !/[.!?:]["')\]]?$/.test(p.text) && Math.abs(n.x0 - p.x0) < p.size * 0.5 && n.y - p.y < p.size * 1.9;
 const NUMBERED = /^\s*(\(?(?:\d{1,3}|[a-zA-Z]|[ivxIVX]{1,4})[.)])\s+/;
 
 // ---------- 1. Reading a page with PDF.js ----------
@@ -108,12 +112,22 @@ function buildLines(items: RawItem[], page: number): Line[] {
     } else lines.push({ page, y: it.y, x0: 0, x1: 0, size: it.size, runs: [it], text: "" });
   }
   for (const l of lines) {
+    l.size = dominantSize(l.runs);
     l.runs.sort((a, b) => a.x - b.x);
     l.x0 = l.runs[0].x;
     l.x1 = Math.max(...l.runs.map((r) => r.x + r.w));
     l.text = joinRuns(l.runs).map((r) => r.str).join("").trim();
   }
   return lines.filter((l) => l.text !== "").sort((a, b) => a.y - b.y);
+}
+
+/** The size most of a line's text is set in. Bullets and other 1–2 character pieces
+ *  don't count, so a large bullet glyph doesn't turn a list item into a heading. */
+function dominantSize(runs: RawItem[]): number {
+  const counted = runs.filter((r) => r.str.trim().length > 2);
+  const weight = new Map<number, number>();
+  for (const r of counted.length ? counted : runs) weight.set(r.size, (weight.get(r.size) ?? 0) + r.str.trim().length);
+  return [...weight.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
 }
 
 /** Runs of a line in order, with a space added where there's a visible gap. */
@@ -130,13 +144,14 @@ function joinRuns(runs: RawItem[]): RawItem[] {
   return out;
 }
 
-/** Two-column pages: read the left column, then the right, with full-width lines in place. */
+/** Two-column pages (also a narrow sidebar beside the main text, as in LinkedIn and many CV
+ *  PDFs): read the left column, then the right, with full-width lines in place. */
 function orderedLines(page: RawPage, index: number): Line[] {
   const items = page.items.filter((i) => i.str.trim() !== "");
   const w = page.width;
   let gutter = -1;
   let best = 0;
-  for (let c = w * 0.3; c <= w * 0.7; c += 2) {
+  for (let c = w * 0.2; c <= w * 0.8; c += 2) {
     if (items.some((i) => i.x < c && i.x + i.w > c && i.str.trim().length > 1)) continue;
     const score = Math.min(items.filter((i) => i.x + i.w <= c).length, items.filter((i) => i.x >= c).length);
     if (score > best) {
@@ -148,9 +163,14 @@ function orderedLines(page: RawPage, index: number): Line[] {
     const left = buildLines(items.filter((i) => i.x + i.w <= gutter), index);
     const right = buildLines(items.filter((i) => i.x >= gutter), index);
     const avg = (ls: Line[]) => ls.reduce((n, l) => n + l.text.length, 0) / Math.max(1, ls.length);
-    // Text columns: several lines of real sentences on both sides that overlap vertically (not a table)
+    // Text columns: several lines on both sides that overlap vertically. Either both sides hold
+    // real sentences, or one side does and the other's lines mostly don't sit on the same
+    // baselines (a sidebar). Lines that pair up on shared baselines are a table, not columns.
     const overlap = left.length && right.length && Math.min(left[left.length - 1].y, right[right.length - 1].y) > Math.max(left[0].y, right[0].y);
-    if (left.length >= 3 && right.length >= 3 && avg(left) >= 20 && avg(right) >= 20 && overlap) {
+    const [few, many] = left.length <= right.length ? [left, right] : [right, left];
+    const paired = few.filter((l) => many.some((m) => Math.abs(m.y - l.y) < Math.min(l.size, m.size) * 0.5)).length / Math.max(1, few.length);
+    const textColumns = (avg(left) >= 20 && avg(right) >= 20) || (Math.max(avg(left), avg(right)) >= 25 && paired < 0.5);
+    if (left.length >= 3 && right.length >= 3 && overlap && textColumns) {
       const top = Math.min(left[0].y, right[0].y);
       const spanning = buildLines(items.filter((i) => i.x < gutter && i.x + i.w > gutter), index);
       return [...spanning.filter((l) => l.y < top), ...left, ...right, ...spanning.filter((l) => l.y >= top)]; // spanning lines below the columns come after them
@@ -183,16 +203,60 @@ function bodySize(lines: Line[]): number {
   return [...weight.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 12;
 }
 
-/** Cells of a line: runs separated by a wide gap (table columns). */
-function cells(l: Line): { x: number; text: string }[] {
-  const out: { x: number; text: string }[] = [];
+type Cell = { x: number; x1: number; text: string };
+/** Cells of a line: runs separated by a wide gap. With known column positions, a smaller gap
+ *  before a column's start also separates cells. */
+function cells(l: Line, cols: number[] = []): Cell[] {
+  const out: Cell[] = [];
   let prevEnd = -Infinity;
   for (const r of l.runs) {
-    if (r.x - prevEnd > l.size * 1.5 || out.length === 0) out.push({ x: r.x, text: r.str });
-    else out[out.length - 1].text += (r.x - prevEnd > r.size * 0.18 && !r.str.startsWith(" ") ? " " : "") + r.str;
+    const gap = r.x - prevEnd;
+    const atColumn = gap > l.size * 0.5 && cols.some((c) => Math.abs(r.x - c) < l.size * 1.5);
+    if (out.length === 0 || gap > l.size * 1.5 || atColumn) out.push({ x: r.x, x1: r.x + r.w, text: r.str });
+    else {
+      const c = out[out.length - 1];
+      c.text += (r.x - prevEnd > r.size * 0.18 && !r.str.startsWith(" ") ? " " : "") + r.str;
+      c.x1 = r.x + r.w;
+    }
     prevEnd = r.x + r.w;
   }
-  return out.map((c) => ({ x: c.x, text: c.text.trim() })).filter((c) => c.text !== "");
+  return out.map((c) => ({ ...c, text: c.text.trim() })).filter((c) => c.text !== "");
+}
+
+/** A table starting at line i: rows of aligned cells; a cell that wraps onto a second line
+ *  (fewer cells, set closer than the row spacing, each inside its column) joins the row above. */
+function tableAt(all: Line[], i: number): { rows: string[][]; end: number } | null {
+  const l = all[i];
+  const head = cells(l);
+  if (head.length < 2) return null;
+  const cols = head.map((c) => c.x);
+  const colOf = (x: number) => {
+    let best = -1;
+    cols.forEach((cx, k) => {
+      if (Math.abs(x - cx) < l.size * 3 && (best < 0 || Math.abs(x - cx) < Math.abs(x - cols[best]))) best = k;
+    });
+    return best;
+  };
+  const rows = [head.map((c) => c.text)];
+  let last = l;
+  let j = i + 1;
+  for (; j < all.length && all[j].page === l.page; j++) {
+    const n = all[j];
+    const cj = cells(n, cols);
+    const ks = cj.map((c) => colOf(c.x));
+    if (n.y <= last.y || n.y - last.y > l.size * 3 || ks.some((k, m) => k < 0 || (m > 0 && k <= ks[m - 1]))) break;
+    if (cj.some((c, m) => ks[m] < cols.length - 1 && c.x1 > cols[ks[m] + 1] + l.size * 0.5)) break; // text running across columns
+    if (ks[0] === 0 && cj.length >= Math.max(2, cols.length - 1)) {
+      const row: string[] = Array(cols.length).fill("");
+      cj.forEach((c, m) => (row[ks[m]] = c.text));
+      rows.push(row);
+    } else if (ks[0] !== 0 && rows.length > 1 && n.y - last.y < l.size * 1.5) {
+      const row = rows[rows.length - 1];
+      cj.forEach((c, m) => (row[ks[m]] = row[ks[m]] ? `${row[ks[m]]} ${c.text}` : c.text));
+    } else break;
+    last = n;
+  }
+  return rows.length >= 3 ? { rows, end: j } : null;
 }
 
 function toInlines(lines: Line[]): Inline[] {
@@ -233,14 +297,30 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
   if (all.length === 0) return [];
 
   const body = bodySize(all);
-  const headingSizes = [...new Set(all.filter((l) => l.size >= body * 1.15 && l.text.length < 150).map((l) => roundSize(l.size)))].sort((a, b) => b - a);
+  const pagesOfSize = new Map<number, Set<number>>();
+  for (const l of all) {
+    if (l.size < body * 1.15 || l.text.length >= 150) continue;
+    const s = roundSize(l.size);
+    pagesOfSize.set(s, (pagesOfSize.get(s) ?? new Set()).add(l.page));
+  }
+  const headingSizes = [...pagesOfSize.keys()].sort((a, b) => b - a);
+  // Largest size first. With more than three sizes, sizes larger than every size used on
+  // several pages (a cover page's title lines) share level 1, so the headings used through
+  // the document keep distinct levels.
+  const levelOfSize = new Map<number, 1 | 2 | 3>();
+  const repeated = headingSizes.filter((s) => (pagesOfSize.get(s)?.size ?? 0) >= 2);
+  const titleSizes = headingSizes.length > 3 && repeated.length ? headingSizes.filter((s) => s > repeated[0]) : [];
+  titleSizes.forEach((s) => levelOfSize.set(s, 1));
+  headingSizes.filter((s) => !titleSizes.includes(s)).forEach((s, k) => levelOfSize.set(s, Math.min(3, k + 1 + (titleSizes.length ? 1 : 0)) as 1 | 2 | 3));
   const sizeLevel = (l: Line): 1 | 2 | 3 | 0 => {
     if (l.size < body * 1.15 || l.text.length >= 150) return 0;
-    const i = headingSizes.indexOf(roundSize(l.size));
-    return i === 0 ? 1 : i === 1 ? 2 : 3;
+    return levelOfSize.get(roundSize(l.size)) ?? 3;
   };
   // Word-style headings: a short line that is entirely bold, at body size, with no ending punctuation
-  const boldLevel = Math.min(3, headingSizes.length + 1) as 1 | 2 | 3;
+  const boldLevel = Math.min(3, new Set(levelOfSize.values()).size + 1) as 1 | 2 | 3;
+  // Right edge of the text a line belongs to (lines on its page that start near it)
+  const edge = new Map<Line, number>();
+  for (const ls of byPage) for (const l of ls) edge.set(l, Math.max(...ls.filter((m) => Math.abs(m.x0 - l.x0) < l.size * 2).map((m) => m.x1)));
   const isBoldHeading = (l: Line) =>
     l.text.length < 80 && /\p{L}/u.test(l.text) && !/[.,;:]$/.test(l.text) && l.runs.every((r) => r.bold || r.str.trim() === "") && !BULLET.test(l.text);
   const levelOf = (l: Line): 1 | 2 | 3 | 0 => sizeLevel(l) || (isBoldHeading(l) ? boldLevel : 0);
@@ -248,25 +328,18 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
   const blocks: MdBlock[] = [];
   let i = 0;
   let prev: Line | null = null;
+  let listIndents: number[] = []; // x of each open list level
   while (i < all.length) {
     const l = all[i];
     if (opts.pageBreaks && prev && l.page !== prev.page) blocks.push({ type: "pagebreak" });
 
-    // Table: 3+ consecutive lines with the same number (2+) of aligned cells
-    const c0 = cells(l);
-    if (c0.length >= 2 && sizeLevel(l) === 0) {
-      let j = i + 1;
-      while (j < all.length && all[j].page === l.page) {
-        const cj = cells(all[j]);
-        if (cj.length !== c0.length || cj.some((c, k) => Math.abs(c.x - c0[k].x) > l.size * 3)) break;
-        j++;
-      }
-      if (j - i >= 3) {
-        blocks.push({ type: "table", rows: all.slice(i, j).map((r) => cells(r).map((c) => c.text)) });
-        prev = all[j - 1];
-        i = j;
-        continue;
-      }
+    // Table: 3+ rows with the same number (2+) of aligned cells
+    const table = sizeLevel(l) === 0 ? tableAt(all, i) : null;
+    if (table) {
+      blocks.push({ type: "table", rows: table.rows });
+      prev = all[table.end - 1];
+      i = table.end;
+      continue;
     }
 
     // Heading (lines of the same size directly below join it)
@@ -281,26 +354,36 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
       continue;
     }
 
-    // List item (continuation lines are indented under it)
+    // List item. Wrapped lines join it when they're indented under its text, or (when the
+    // wrap isn't indented, as in LinkedIn PDFs) when the sentence clearly runs on.
     const bullet = BULLET.test(l.text);
     const numbered = !bullet && NUMBERED.test(l.text);
     if (bullet || numbered) {
       const group = [l];
       let j = i + 1;
-      while (
-        j < all.length &&
-        all[j].page === l.page &&
-        !BULLET.test(all[j].text) &&
-        !NUMBERED.test(all[j].text) &&
-        !levelOf(all[j]) &&
-        all[j].x0 > l.x0 + l.size * 0.5 &&
-        all[j].y - group[group.length - 1].y < l.size * 1.6
-      )
-        group.push(all[j++]);
+      while (j < all.length) {
+        const n = all[j];
+        const p = group[group.length - 1];
+        if (n.page !== l.page || (BULLET.test(n.text) && !runOnDash(n, p)) || NUMBERED.test(n.text) || levelOf(n)) break;
+        if (n.y <= p.y || n.y - p.y > l.size * 1.9 || Math.abs(n.size - l.size) > l.size * 0.15 || n.x0 < l.x0 - l.size * 0.5) break;
+        if (!(n.x0 > l.x0 + l.size * 0.5 || /^[a-z(]/.test(n.text) || !/[.!?:]["')\]]?$/.test(p.text))) break;
+        group.push(n);
+        j++;
+      }
       const item = stripMarker(toInlines(group), bullet ? BULLET : NUMBERED);
+      // Nesting: an item set further right than the one before it is a sub-item
       const last = blocks[blocks.length - 1];
-      if (last?.type === "list" && last.ordered === numbered) last.items.push(item);
-      else blocks.push({ type: "list", ordered: numbered, items: [item] });
+      if (last?.type === "list") {
+        while (listIndents.length && l.x0 < listIndents[listIndents.length - 1] - l.size * 0.5) listIndents.pop();
+        if (!listIndents.length) listIndents.push(l.x0);
+        else if (l.x0 > listIndents[listIndents.length - 1] + l.size * 0.5) listIndents.push(l.x0);
+      }
+      const depth = last?.type === "list" ? listIndents.length - 1 : 0;
+      if (last?.type === "list" && (depth > 0 || last.ordered === numbered)) last.items.push(depth ? { ...item, depth } : item);
+      else {
+        blocks.push({ type: "list", ordered: numbered, items: [item] });
+        listIndents = [l.x0];
+      }
       prev = group[group.length - 1];
       i = j;
       continue;
@@ -312,10 +395,16 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
     while (j < all.length) {
       const n = all[j];
       const p = group[group.length - 1];
-      if (levelOf(n) || BULLET.test(n.text) || NUMBERED.test(n.text) || Math.abs(n.size - p.size) > p.size * 0.15) break;
+      if (levelOf(n) || (BULLET.test(n.text) && !runOnDash(n, p)) || NUMBERED.test(n.text) || Math.abs(n.size - p.size) > p.size * 0.08) break;
       if (cells(n).length >= 2 && cells(all[j + 1] ?? n).length === cells(n).length && j + 1 < all.length) break; // a table starts
       if (n.page === p.page) {
         if (n.y - p.y > p.size * 1.75 || n.y < p.y) break;
+        // A change of indent starts a new block (an indented example or quote, a centred line).
+        // A first line set further right than the lines after it is just a paragraph indent.
+        if (n.x0 > p.x0 + p.size * 0.75 || (group.length > 1 && n.x0 < p.x0 - p.size * 0.75)) break;
+        // A line that stops well short of the right edge ends its paragraph (one-per-line items)
+        const right = edge.get(p) ?? p.x1;
+        if (p.x1 < right - (right - p.x0) * 0.15 && /^[\p{Lu}\d"“‘'(]/u.test(n.text) && !/[,\-–—]$/.test(p.text)) break;
       } else {
         // Across a page: only continue a sentence that clearly runs on
         if (opts.pageBreaks || /[.!?:;]["')\]]?$/.test(p.text) || !/^[a-z]/.test(n.text)) break;
@@ -332,7 +421,15 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
 
 // ---------- 5. Markdown text ----------
 
-const escapeText = (s: string) => s.replace(/([\\`*_[\]<>|])/g, "\\$1");
+// Escape only what Markdown would actually read as formatting, so text like DAX's
+// Sales[Amount] or snake_case names stays readable in the .md file.
+const escapeText = (s: string) =>
+  s
+    .replace(/([\\`*])/g, "\\$1")
+    .replace(/(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, "\\_") // _ inside a word is not emphasis
+    .replace(/\](?=[(:[])/g, "\\]") // ](link) [ref] [def]:
+    .replace(/<(?=[a-zA-Z/!?])/g, "\\<"); // HTML tags and <autolinks>
+const escapeCell = (s: string) => escapeText(s).replace(/\|/g, "\\|");
 
 function inlineMd(inlines: Inline[]): string {
   return inlines
@@ -364,14 +461,15 @@ export function blocksToMarkdown(blocks: MdBlock[]): string {
         b.items
           .map((it, n) => {
             const num = it.marker.match(/\d+/)?.[0];
-            const prefix = b.ordered ? (num ? `${num}.` : `${n + 1}.`) : "-";
-            return `${prefix} ${inlineMd(it.inlines)}`;
+            const ordered = it.depth ? NUMBERED.test(it.marker + " ") : b.ordered;
+            const prefix = ordered ? (num ? `${num}.` : `${n + 1}.`) : "-";
+            return `${"    ".repeat(it.depth ?? 0)}${prefix} ${inlineMd(it.inlines)}`;
           })
           .join("\n"),
       );
     } else if (b.type === "table") {
       const width = Math.max(...b.rows.map((r) => r.length));
-      const row = (r: string[]) => `| ${Array.from({ length: width }, (_, k) => escapeText(r[k] ?? "")).join(" | ")} |`;
+      const row = (r: string[]) => `| ${Array.from({ length: width }, (_, k) => escapeCell(r[k] ?? "")).join(" | ")} |`;
       out.push([row(b.rows[0]), `| ${Array(width).fill("---").join(" | ")} |`, ...b.rows.slice(1).map(row)].join("\n"));
     }
   }

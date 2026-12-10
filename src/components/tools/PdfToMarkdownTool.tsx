@@ -56,7 +56,7 @@ function Preview({ blocks }: { blocks: MdBlock[] }) {
         if (b.type === "pagebreak") return <hr key={i} className="border-slate-300" />;
         if (b.type === "list") {
           const items = b.items.map((it, k) => (
-            <li key={k}>
+            <li key={k} className={it.depth ? "list-[circle]" : undefined} style={it.depth ? { marginLeft: `${it.depth * 1.5}rem` } : undefined}>
               <InlineView inlines={it.inlines} />
             </li>
           ));
