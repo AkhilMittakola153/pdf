@@ -22,6 +22,224 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   {
+    slug: "remove-password-from-bank-statement-pdf",
+    title: "How to Remove the Password from a Bank Statement PDF (Free)",
+    description:
+      "Tired of typing the password every time you open a bank statement, e-Aadhaar or payslip? Remove it once and save an unlocked copy. Free and private.",
+    tool: "/unlock-pdf",
+    toolName: "Unlock PDF",
+    published: "2026-12-10",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Banks, employers and UIDAI send statements, payslips and e-Aadhaar as password-protected PDFs. That keeps them safe in your inbox, but it's annoying when you open them often, and some upload forms and apps can't read protected PDFs at all. If you know the password, you can save a copy that opens without it.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the Unlock PDF tool and add the protected PDF.",
+          "If it asks for a password, type the one you use to open the file and tap Unlock PDF.",
+          "If the password is wrong you'll see “That password didn't work”. Check capital letters and try again.",
+          "Download the unlocked copy. It opens without a password from now on.",
+        ],
+      },
+      { type: "h2", text: "Where do I find the password?" },
+      {
+        type: "list",
+        items: [
+          "Bank statements: each bank sets its own rule, usually explained in the email that came with the statement. It's often a mix of your name, date of birth, customer ID or part of your account number.",
+          "e-Aadhaar: the first 4 letters of your name in capital letters followed by your year of birth, for example SUNI1990.",
+          "Payslips and Form 16: ask your HR team or check the email the file came with.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Some PDFs open without a password but won't let you print or copy text. Drop them into Unlock PDF and those limits are removed without any password.",
+      },
+      { type: "h2", text: "Is it safe?" },
+      {
+        type: "p",
+        text: "The PDF is unlocked inside your browser, and the password is used only there. Neither is uploaded. Keep the unlocked copy somewhere private, because anyone who gets it can now open it. Only unlock files that are yours or that you have permission to use. The tool can't remove a password you don't know.",
+      },
+    ],
+  },
+  {
+    slug: "mask-aadhaar-number-in-pdf",
+    title: "How to Mask Your Aadhaar Number in a PDF (Hide the First 8 Digits)",
+    description:
+      "Share an Aadhaar or other ID copy without exposing the full number: black out the first 8 digits so they are really removed, not just covered. Free and private.",
+    tool: "/redact-pdf",
+    toolName: "Redact PDF",
+    published: "2026-12-10",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Hotels, offices and online forms often ask for an Aadhaar copy, but many only need to confirm who you are. A masked copy shows only the last 4 digits of the number, so it is much harder to misuse. Many places accept it; check with the one you're sending it to.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "If your e-Aadhaar is password-protected, open it in Unlock PDF first and continue with the unlocked copy.",
+          "Open Redact PDF and add the PDF.",
+          "Drag a box over the first 8 digits of the Aadhaar number, leaving the last 4 visible. Do this wherever the number appears, including the back side if it's on another page.",
+          "Tap Redact, then open the new PDF and check every page before you share it.",
+        ],
+      },
+      { type: "h2", text: "Why not just draw a black box in any app?" },
+      {
+        type: "p",
+        text: "Many apps only place a shape on top. The number is still inside the file and can be copied, searched or revealed by moving the shape. Redact PDF redraws the page with the box burned in, so the hidden digits are really gone from the file.",
+      },
+      {
+        type: "tip",
+        text: "The QR code on an e-Aadhaar can contain your details, such as your name, date of birth and address. If you don't want to share those, box over the QR code as well.",
+      },
+      { type: "h2", text: "Good to know" },
+      {
+        type: "list",
+        items: [
+          "Pages with a box become images, so their text can no longer be selected. Other pages stay exactly as they were.",
+          "The same tool works for bank account numbers, PAN, addresses, signatures and phone numbers.",
+          "UIDAI also offers a masked e-Aadhaar when you download it from its website, if you'd rather start from that.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "password-protect-pdf-before-email",
+    title: "How to Password-Protect a PDF Before Emailing It",
+    description:
+      "Add a password to a payslip, ID copy or bank statement so only the person you send it to can open it. AES-256, free, and the file is protected on your device.",
+    tool: "/protect-pdf",
+    toolName: "Protect PDF",
+    published: "2026-12-10",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Emails get forwarded, attachments sit in inboxes for years, and phones get lost. A password on documents like salary slips, ID copies, statements or medical reports means only someone who knows it can open the file.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the Protect PDF tool and add your PDF.",
+          "Type a password of at least 6 characters, then type it again to confirm.",
+          "Optionally tick Block printing, Block copying or Block editing.",
+          "Tap Protect PDF and download the protected copy. Attach that copy to your email.",
+        ],
+      },
+      { type: "h2", text: "Choosing and sharing the password" },
+      {
+        type: "list",
+        items: [
+          "Use something the other person can't guess but you can tell them easily, such as two unrelated words and a number.",
+          "Share the password another way: a phone call, SMS or chat. Don't put it in the same email as the file.",
+          "Keep your original file. If the password is forgotten, the protected copy can't be opened by anyone, including us.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "The printing, copying and editing limits are respected by most PDF readers, but some apps ignore them. The password is the real protection.",
+      },
+      {
+        type: "p",
+        text: "The PDF is encrypted with AES-256 inside your browser, and neither the file nor the password is uploaded. To remove the password later, use Unlock PDF.",
+      },
+    ],
+  },
+  {
+    slug: "make-scanned-pdf-searchable",
+    title: "How to Make a Scanned PDF Searchable (Hindi, Telugu, English and More)",
+    description:
+      "Turn a scanned PDF into one you can search with Ctrl+F and copy text from. Works with English and 8 Indian languages, free, and the PDF never leaves your device.",
+    tool: "/ocr-pdf",
+    toolName: "OCR PDF",
+    published: "2026-12-10",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "A scanned PDF is a set of pictures of pages. You can read it, but you can't search it, select words or copy a paragraph. OCR (optical character recognition) reads the words in the pictures and adds an invisible text layer, so the PDF looks exactly the same but works like a normal document.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open the OCR PDF tool and add the scanned PDF.",
+          "Choose the language of the text. If the document mixes languages, for example Hindi and English, choose both (up to 3).",
+          "Leave “Skip pages that already have text” ticked; it's faster and avoids repeated text.",
+          "Tap Make PDF searchable and wait while each page is read. It takes a few seconds per page, longer on phones.",
+          "Open the new PDF and press Ctrl+F (or Find on a phone) to search it, then download it.",
+        ],
+      },
+      { type: "h2", text: "Supported languages" },
+      {
+        type: "p",
+        text: "English, Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali and Gujarati. The first time you use a language, its data (a few MB) is downloaded once and then kept by your browser.",
+      },
+      { type: "h2", text: "For the best results" },
+      {
+        type: "list",
+        items: [
+          "Scan in good light, flat and straight. Shadows, blur and tilted pages cause most mistakes.",
+          "If a page is sideways, fix it with Rotate PDF first.",
+          "Check important numbers, names and dates against the scan: OCR can misread a few characters.",
+          "Only need the text itself? Use PDF to Text instead; it shows the text so you can copy or save it.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "combine-front-back-into-one-image",
+    title: "How to Combine Front and Back of a Document into One Image",
+    description:
+      "Put the front and back of an Aadhaar, certificate or marksheet into a single JPG, as many online forms require. Keep it under 100 or 200 KB. Free and private.",
+    tool: "/join-images",
+    toolName: "Join Images",
+    published: "2026-12-10",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Many application forms have one upload box per document but need both sides of it, such as the front and back of an ID card or a two-page marksheet. The answer is to join the photos into one image, often under a size limit like 100 KB.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Take a clear photo of each side, or crop your existing photos with Crop Image.",
+          "Open Join Images and add both photos, the front first.",
+          "Choose One below another for tall documents, or Side by side for wide cards.",
+          "Choose JPG, and set “Keep file size under” to the form's limit, for example 100 KB.",
+          "Tap Join and download the image, then upload it to the form.",
+        ],
+      },
+      { type: "h2", text: "Tips" },
+      {
+        type: "list",
+        items: [
+          "Photos are matched in size automatically and never enlarged, so they stay sharp.",
+          "Wrong order? Drag the photos, or use the arrows, before joining.",
+          "For more than two pages, use Grid of 2 to keep the image compact.",
+          "If the form accepts PDF, Image to PDF puts each photo on its own page instead.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "If the joined image can't get under the limit while staying readable, join the photos One below another, use fewer of them, or crop away the background first.",
+      },
+      {
+        type: "p",
+        text: "Your photos are joined inside your browser and never uploaded.",
+      },
+    ],
+  },
+  {
     slug: "fill-pdf-form-online",
     title: "How to Fill a PDF Form Online and Save It (Free)",
     description:
