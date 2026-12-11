@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Hash, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -218,6 +218,19 @@ export const TOOLS: Tool[] = [
     rank: 2,
     popular: true,
     keywords: "combine join add pdfs together",
+  },
+  {
+    name: "Add Page Numbers",
+    href: "/add-page-numbers",
+    description: "Number your PDF pages in any corner, with or without the cover page.",
+    short: "Number pages, skip the cover",
+    icon: Hash,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 12.5,
+    isNew: true,
+    keywords: "page number numbering paginate footer header bates",
   },
   {
     name: "Add Watermark",
