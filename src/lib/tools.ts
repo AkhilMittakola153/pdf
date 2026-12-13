@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Hash, Sheet, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Hash, Sheet, ScanLine, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -34,6 +34,19 @@ export const TOOLS: Tool[] = [
     rank: 1,
     popular: true,
     keywords: "jpg png photo to pdf convert scan",
+  },
+  {
+    name: "Scan to PDF",
+    href: "/scan-to-pdf",
+    description: "Phone photos of documents to a clean, straight PDF that looks scanned.",
+    short: "Photos of pages to a clean PDF",
+    icon: ScanLine,
+    group: "image",
+    accepts: "image",
+    multiple: true,
+    rank: 1.5,
+    isNew: true,
+    keywords: "document scanner camscanner camera photo scan straighten crop shadow black white phone",
   },
   {
     name: "ID Card Print",
