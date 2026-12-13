@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Hash, Sheet, ScanLine, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Hash, Sheet, ScanLine, FileText, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -231,6 +231,19 @@ export const TOOLS: Tool[] = [
     rank: 2,
     popular: true,
     keywords: "combine join add pdfs together",
+  },
+  {
+    name: "PDF to Word",
+    href: "/pdf-to-word",
+    description: "Turn a PDF into an editable Word document with headings, lists and tables.",
+    short: "Editable .docx from a PDF",
+    icon: FileText,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 5.5,
+    isNew: true,
+    keywords: "word docx doc convert edit editable microsoft resume",
   },
   {
     name: "PDF to Excel",

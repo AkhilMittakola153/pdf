@@ -40,7 +40,8 @@ function InlineView({ inlines }: { inlines: Inline[] }) {
   );
 }
 
-function Preview({ blocks }: { blocks: MdBlock[] }) {
+/** Renders the converted document. Also used by PDF to Word. */
+export function Preview({ blocks }: { blocks: MdBlock[] }) {
   return (
     <div className="space-y-4 text-slate-800">
       {blocks.map((b, i) => {
