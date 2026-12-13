@@ -23,7 +23,7 @@ type Line = { page: number; y: number; x0: number; x1: number; size: number; run
 
 // Bullet glyphs, Word's Symbol-font bullets (private-use characters) and Word's "o" sub-bullet
 const BULLET = /^\s*([•◦▪▫●○■□►▶–—*·\-\uf0b7\uf0a7\uf076\uf0d8]|o(?=\s+[A-Z0-9]))\s+/;
-const DASH = /^\s*[–—-]\s/;
+const DASH = /^\s*[–—]\s/; // long dashes only: "- " at the start of a line is a bullet
 /** A line starting with a dash that only continues the sentence above (wrapped before "— and…"), not a list item. */
 const runOnDash = (n: Line, p: Line) => DASH.test(n.text) && !/[.!?:]["')\]]?$/.test(p.text) && Math.abs(n.x0 - p.x0) < p.size * 0.5 && n.y - p.y < p.size * 1.9;
 const NUMBERED = /^\s*(\(?(?:\d{1,3}|[a-zA-Z]|[ivxIVX]{1,4})[.)])\s+/;
@@ -364,7 +364,9 @@ export function pagesToBlocks(pages: RawPage[], opts: MarkdownOptions): MdBlock[
       while (j < all.length) {
         const n = all[j];
         const p = group[group.length - 1];
-        if (n.page !== l.page || (BULLET.test(n.text) && !runOnDash(n, p)) || NUMBERED.test(n.text) || levelOf(n)) break;
+        // A line starting with the same marker as this item is the next item, even a dash
+        const sameMarker = n.text.trim()[0] === l.text.trim()[0];
+        if (n.page !== l.page || (BULLET.test(n.text) && (sameMarker || !runOnDash(n, p))) || NUMBERED.test(n.text) || levelOf(n)) break;
         if (n.y <= p.y || n.y - p.y > l.size * 1.9 || Math.abs(n.size - l.size) > l.size * 0.15 || n.x0 < l.x0 - l.size * 0.5) break;
         if (!(n.x0 > l.x0 + l.size * 0.5 || /^[a-z(]/.test(n.text) || !/[.!?:]["')\]]?$/.test(p.text))) break;
         group.push(n);

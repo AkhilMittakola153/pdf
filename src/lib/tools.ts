@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Hash, Sheet, ScanLine, FileText, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Hash, Sheet, ScanLine, FileText, ImageDown, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -257,6 +257,19 @@ export const TOOLS: Tool[] = [
     rank: 6.5,
     isNew: true,
     keywords: "bank statement excel xlsx csv spreadsheet table extract transactions sbi hdfc icici axis kotak itr",
+  },
+  {
+    name: "Extract Images",
+    href: "/extract-images",
+    description: "Save every picture inside a PDF as PNG or JPG, or all at once as a ZIP.",
+    short: "Save the pictures inside a PDF",
+    icon: ImageDown,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 13.5,
+    isNew: true,
+    keywords: "extract images pictures photos logo save png jpg zip",
   },
   {
     name: "Add Page Numbers",
