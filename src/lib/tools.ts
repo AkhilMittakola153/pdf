@@ -1,6 +1,6 @@
 // Single list of all tools. Header, homepage, footer, related tools and
 // "next step" buttons all read from here.
-import { Combine, Hash, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
+import { Combine, Hash, Sheet, Columns2, EyeOff, FileCode, FileSearch, LockKeyhole, Wrench, FilePen, Frame, LockOpen, IdCard, User, PenLine, Crop, FileType, ScanText, ClipboardList, Contrast, FileImage, Images, LayoutGrid, Maximize2, Minimize2, PenTool, RefreshCw, Stamp, RotateCw, Scaling, Scissors, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ToolGroup = "pdf" | "image";
@@ -218,6 +218,19 @@ export const TOOLS: Tool[] = [
     rank: 2,
     popular: true,
     keywords: "combine join add pdfs together",
+  },
+  {
+    name: "PDF to Excel",
+    href: "/pdf-to-excel",
+    description: "Bank statements and PDF tables to Excel or CSV, with a balance check.",
+    short: "Bank statements and tables to Excel",
+    icon: Sheet,
+    group: "pdf",
+    accepts: "pdf",
+    multiple: false,
+    rank: 6.5,
+    isNew: true,
+    keywords: "bank statement excel xlsx csv spreadsheet table extract transactions sbi hdfc icici axis kotak itr",
   },
   {
     name: "Add Page Numbers",
