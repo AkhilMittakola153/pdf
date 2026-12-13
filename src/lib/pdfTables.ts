@@ -124,13 +124,22 @@ type Column = { role: Role; x0: number; x1: number; label: string };
 
 /** Cells of one header line: pieces about a space apart are words of one label, unless each names a different column ("Deposit Amt." "Closing Balance"). */
 function headerCells(r: Row): Piece[] {
-  const out: Piece[] = [];
-  for (const p of r.pieces) {
+  // Work word by word: PDF.js may hand over "Amt. Deposit" as one piece
+  const words: (Piece & { from: number })[] = [];
+  r.pieces.forEach((p, from) => {
+    const cw = (p.x1 - p.x0) / Math.max(1, p.str.length);
+    for (const m of p.str.matchAll(/\S+/g)) words.push({ ...p, from, str: m[0], x0: p.x0 + m.index * cw, x1: p.x0 + (m.index + m[0].length) * cw });
+  });
+  const out: (Piece & { from: number })[] = [];
+  for (const p of words) {
     const last = out[out.length - 1];
     const a = last ? roleOf(last.str) : "other";
     const b = roleOf(p.str);
     const twoColumns = a !== "other" && b !== "other" && b !== "amount" && a !== b;
-    if (last && p.x0 - last.x1 < r.size * 0.4 && !twoColumns) out[out.length - 1] = { ...last, str: `${last.str} ${p.str}`, x1: p.x1 };
+    // "Withdrawal" + "Amt." may be set a little apart: "Amt." still belongs to it
+    const suffix = b === "amount" && (a === "debit" || a === "credit") && p.x0 - (last?.x1 ?? 0) < r.size * 1.2;
+    const close = last && (last.from === p.from || p.x0 - last.x1 < r.size * 0.4 || suffix);
+    if (last && close && !twoColumns) out[out.length - 1] = { ...last, str: `${last.str} ${p.str}`, x1: p.x1, from: p.from };
     else out.push({ ...p });
   }
   return out;
@@ -173,43 +182,57 @@ function findHeader(rows: Row[]): { columns: Column[]; end: number } | null {
   return null;
 }
 
-/** Which column a piece belongs to: the one it overlaps most, else the nearest. */
+/** Which column a piece belongs to: the one it overlaps most. Otherwise text belongs to the
+ *  column it starts in (text runs on to the right of its heading), and an amount to the
+ *  amount column nearest its right end (amounts are right-aligned). */
 function columnOf(p: Piece, cols: Column[]): number {
   let best = -1;
-  let score = -Infinity;
+  let most = 0;
   cols.forEach((c, k) => {
     const overlap = Math.min(p.x1, c.x1) - Math.max(p.x0, c.x0);
-    const s = overlap > 0 ? overlap : -Math.min(Math.abs(p.x0 - c.x1), Math.abs(c.x0 - p.x1)) - 1000;
-    if (s > score) {
-      score = s;
+    if (overlap > most) {
+      most = overlap;
       best = k;
     }
   });
-  return best;
+  if (best >= 0) return best;
+  if (parseAmount(p.str) !== null) {
+    let near = -1;
+    cols.forEach((c, k) => {
+      if (AMOUNT_ROLES.includes(c.role) && (near < 0 || Math.abs(c.x1 - p.x1) < Math.abs(cols[near].x1 - p.x1))) near = k;
+    });
+    if (near >= 0) return near;
+  }
+  let start = 0;
+  cols.forEach((c, k) => {
+    if (c.x0 <= p.x0 + p.size * 0.5) start = k;
+  });
+  return start;
 }
 
 const AMOUNT_ROLES: Role[] = ["debit", "credit", "amount", "balance"];
 
-/** A piece that runs across several columns (PDF.js joins text set close together, like
- *  "10 May 2025 10 May 2025") is split into words; a word moves to the next column once it
- *  starts where that column starts. Returns [column, text] pairs. */
+/** A piece that runs across several columns (PDF.js joins text from neighbouring cells into
+ *  one piece, like "10 May 2025 10 May 2025", keeping a single space for the gap) is split
+ *  into words. The gap's real width is lost, so a word's position is estimated from the
+ *  piece's right end, which is exact: a word moves to a later column once it would start
+ *  where that column starts. Returns [column, text] pairs. */
 function splitAcross(p: Piece, cols: Column[]): [number, string][] {
   const spanned = cols.filter((c) => Math.min(p.x1, c.x1) - Math.max(p.x0, c.x0) > p.size * 0.5).length;
   if (spanned < 2) return [[columnOf(p, cols), p.str]];
-  const cw = (p.x1 - p.x0) / Math.max(1, p.str.length);
+  const cw = Math.min((p.x1 - p.x0) / Math.max(1, p.str.length), p.size * 0.6); // typical character width
   const out: [number, string][] = [];
   let cur = -1;
   const re = /\S+/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(p.str))) {
-    const x0 = p.x0 + m.index * cw;
-    const word = { ...p, str: m[0], x0, x1: x0 + m[0].length * cw };
-    if (cur < 0) cur = columnOf(word, cols);
+    const fromRight = p.x1 - (p.str.length - m.index) * cw;
+    if (cur < 0) cur = columnOf({ ...p, str: m[0], x0: p.x0, x1: p.x0 + m[0].length * cw }, cols);
     else {
       let k = cur;
       cols.forEach((c, i) => {
         // Words only move into an amount column if they are amounts
-        if (i > k && c.x0 <= x0 + p.size * 0.5 && (!AMOUNT_ROLES.includes(c.role) || parseAmount(m![0]) !== null)) k = i;
+        if (i > k && c.x0 <= fromRight + p.size * 0.5 && (!AMOUNT_ROLES.includes(c.role) || parseAmount(m![0]) !== null)) k = i;
       });
       cur = k;
     }
