@@ -22,6 +22,230 @@ export type Guide = {
 
 export const GUIDES: Guide[] = [
   {
+    slug: "convert-bank-statement-pdf-to-excel",
+    title: "How to Convert a Bank Statement PDF to Excel (Free, No Upload)",
+    description:
+      "Turn your bank statement PDF into an Excel or CSV file for ITR, loan applications or budgeting, with a balance check on every row. Works for SBI, HDFC, ICICI and more.",
+    tool: "/pdf-to-excel",
+    toolName: "Bank Statement PDF to Excel",
+    published: "2026-12-13",
+    readMinutes: 4,
+    body: [
+      {
+        type: "p",
+        text: "Filing your income tax return, applying for a loan or tracking where your money goes is much easier with your transactions in a spreadsheet. Banks send statements as PDFs, and copying hundreds of rows by hand takes hours and invites mistakes. You can convert the PDF to Excel in under a minute instead.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Download your statement as a PDF from net banking or from the bank's email.",
+          "Open Bank Statement PDF to Excel and add the PDF.",
+          "If the statement has a password, type it in. It's usually explained in the email the statement came with.",
+          "Check the summary: the number of transactions, the date range, total debits and credits, and the balance check.",
+          "Download the Excel (.xlsx) file, or CSV if you want to import it into another app.",
+        ],
+      },
+      { type: "h2", text: "What is the balance check?" },
+      {
+        type: "p",
+        text: "For every transaction, the tool checks that the balance equals the previous balance minus the debit plus the credit. If every row passes, no transaction was missed or misread. If a row doesn't add up, it's highlighted so you can compare it with the PDF before you rely on the numbers.",
+      },
+      { type: "h2", text: "What you get in Excel" },
+      {
+        type: "list",
+        items: [
+          "One row per transaction with Date, Description (narration), Reference or cheque number, Debit, Credit and Balance.",
+          "Dates and amounts are real Excel dates and numbers, so you can sort, filter and use SUM straight away.",
+          "Narrations that wrap over two or three lines in the PDF are joined into one cell.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "To total your spending by category, add a column next to Description, type a category for each row (Food, Rent, EMI…) and use a PivotTable in Excel or Google Sheets.",
+      },
+      { type: "h2", text: "Is it safe for bank statements?" },
+      {
+        type: "p",
+        text: "Yes. The statement is read inside your browser, so your transactions, account number and password are never uploaded. Many other converters send your statement to their servers. Scanned or photographed statements need OCR PDF first, and the result should be checked carefully.",
+      },
+    ],
+  },
+  {
+    slug: "scan-documents-with-phone-without-app",
+    title: "How to Scan Documents with Your Phone Without Installing an App",
+    description:
+      "Turn phone photos of certificates, forms or notes into a clean, straight PDF that looks scanned, right in your browser. No app, no sign-up, nothing uploaded.",
+    tool: "/scan-to-pdf",
+    toolName: "Scan to PDF",
+    published: "2026-12-13",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Colleges, offices and online forms often ask for a scanned copy of a document, and not everyone has a scanner. A plain photo looks tilted, shadowy and unprofessional. Scan to PDF turns your photos into pages that look like they came out of a scanner, without installing anything.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open Scan to PDF on your phone and tap Take a photo, or add photos you already have.",
+          "The edges of the page are found automatically. If they're off, drag the four corners to the corners of the page.",
+          "Pick a look: Auto colour for certificates with stamps and signatures, Black & white for text documents.",
+          "Add more pages if you need to, rotate or reorder them, then tap Create PDF and download.",
+        ],
+      },
+      { type: "h2", text: "Tips for a good scan" },
+      {
+        type: "list",
+        items: [
+          "Put the page on a darker surface, like a table or a book cover, so its edges stand out.",
+          "Use even light: daylight near a window works well. Avoid your own shadow over the page.",
+          "Fit the whole page in the photo. A slight tilt is fine; it's straightened automatically.",
+          "Hold the phone steady and wait for it to focus before taking the photo.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "If a form asks for a file under a size limit, choose Black & white, which makes the smallest files, or run the PDF through Compress PDF afterwards.",
+      },
+      { type: "h2", text: "Is it private?" },
+      {
+        type: "p",
+        text: "Yes. Finding the page, straightening and cleaning up all happen on your phone, so ID cards, mark sheets and other personal documents are never uploaded. To make the text searchable, open the finished PDF in OCR PDF.",
+      },
+    ],
+  },
+  {
+    slug: "edit-pdf-resume-in-word",
+    title: "How to Edit a PDF Resume in Word (Free Converter)",
+    description:
+      "Only have your resume as a PDF? Convert it to an editable Word document with headings, bullet points and tables kept, update it, and save it as PDF again.",
+    tool: "/pdf-to-word",
+    toolName: "PDF to Word",
+    published: "2026-12-13",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "It happens often: you need to update your resume for a new job or placement drive, but the only copy you have is a PDF. Retyping it from scratch takes time. Converting it to Word gives you the text back, with headings, bullet points and tables, ready to edit.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open PDF to Word and add your resume PDF.",
+          "Check the preview: section titles like Education and Skills should show as headings, and project points as bullet lists.",
+          "Download the Word (.docx) file and open it in Microsoft Word, Google Docs or WPS Office.",
+          "Make your changes, adjust fonts or spacing if needed, and save it as PDF again from Word.",
+        ],
+      },
+      { type: "h2", text: "What carries over" },
+      {
+        type: "list",
+        items: [
+          "Headings become real Word headings, so the navigation pane works.",
+          "Bullet points and sub-points become Word lists you can keep adding to.",
+          "Tables, such as an education table, become Word tables.",
+          "Bold and italic text, and web links like your LinkedIn profile.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "You get clean, editable text rather than an exact copy of the design: photos, colours and side columns may need a little tidying. For a quick fix of just a word or a date, Edit PDF may be faster.",
+      },
+      { type: "h2", text: "Is my resume uploaded?" },
+      {
+        type: "p",
+        text: "No. The conversion happens in your browser, so your phone number, email and address stay on your device.",
+      },
+    ],
+  },
+  {
+    slug: "add-page-numbers-to-project-report",
+    title: "How to Add Page Numbers to a Project Report PDF (Skip the Cover Page)",
+    description:
+      "Number the pages of your project report, thesis or assignment PDF: choose the position and style, leave the cover page without a number, or start from any number.",
+    tool: "/add-page-numbers",
+    toolName: "Add Page Numbers",
+    published: "2026-12-13",
+    readMinutes: 3,
+    body: [
+      {
+        type: "p",
+        text: "Project reports, theses and assignments usually need page numbers, often with the cover page left unnumbered. If your report was merged from several files, or you only have the PDF, adding numbers in Word is no longer an option. You can add them to the PDF directly.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open Add Page Numbers and add your report PDF.",
+          "Pick the position. Bottom centre is the most common for reports.",
+          "Pick a style: 1, Page 1, 1 / 10 or Page 1 of 10.",
+          "Choose Skip first page to leave the cover without a number, or Choose pages for a range such as 3-40.",
+          "Check the preview and the line that says which number the first and last pages will show, then download.",
+        ],
+      },
+      { type: "h2", text: "Common setups" },
+      {
+        type: "list",
+        items: [
+          "Cover unnumbered, content starting at 1: choose Skip first page and keep First number at 1.",
+          "Cover counted but not printed (page 2 shows 2): choose Skip first page and set First number to 2.",
+          "Cover, certificate and index unnumbered: choose Choose pages, enter the page where chapter 1 starts up to the last page, and keep First number at 1.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Combining several files into one report? Merge them first with Merge PDF, then add page numbers to the merged file so the numbering runs straight through.",
+      },
+      { type: "h2", text: "Is it private?" },
+      {
+        type: "p",
+        text: "Yes. The numbers are added inside your browser, so your report never leaves your device.",
+      },
+    ],
+  },
+  {
+    slug: "save-images-from-pdf",
+    title: "How to Save Images from a PDF (All Pictures at Once)",
+    description:
+      "Get the photos, logos and diagrams out of a PDF as separate PNG or JPG files, in full quality, one by one or all at once as a ZIP. Free and private.",
+    tool: "/extract-images",
+    toolName: "Extract Images",
+    published: "2026-12-13",
+    readMinutes: 2,
+    body: [
+      {
+        type: "p",
+        text: "Need a photo from a brochure, a logo from a letterhead or a diagram from study notes? Taking screenshots loses quality and takes a while when there are many pictures. Extract Images saves every picture inside the PDF at the size it was stored.",
+      },
+      { type: "h2", text: "Steps" },
+      {
+        type: "steps",
+        items: [
+          "Open Extract Images and add the PDF.",
+          "The pictures are found and shown with their page number and size.",
+          "Download a single image with its download button, or download them all as a ZIP.",
+          "Choose PNG for exact quality (and transparent backgrounds), or JPG for smaller files.",
+        ],
+      },
+      { type: "h2", text: "Good to know" },
+      {
+        type: "list",
+        items: [
+          "A picture repeated on many pages, like a logo, is listed only once.",
+          "Tiny images such as icons and bullet points are skipped unless you choose to include them.",
+          "Text, tables and charts drawn with lines aren't pictures, so they aren't extracted. To save a whole page as an image, use PDF to Image.",
+        ],
+      },
+      {
+        type: "tip",
+        text: "Only use images you have the right to use. Photos and logos in other people's documents may be protected by copyright.",
+      },
+    ],
+  },
+  {
     slug: "remove-password-from-bank-statement-pdf",
     title: "How to Remove the Password from a Bank Statement PDF (Free)",
     description:

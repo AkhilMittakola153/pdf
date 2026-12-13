@@ -58,7 +58,6 @@ export const TOOLS: Tool[] = [
     accepts: "image",
     multiple: true,
     rank: 7,
-    isNew: true,
     exam: true,
     keywords: "aadhaar pan voter licence print a4",
   },
@@ -73,7 +72,6 @@ export const TOOLS: Tool[] = [
     multiple: false,
     rank: 4,
     popular: true,
-    isNew: true,
     exam: true,
     keywords: "photo exam ssc upsc visa size",
   },
@@ -87,7 +85,6 @@ export const TOOLS: Tool[] = [
     accepts: "image",
     multiple: false,
     rank: 6,
-    isNew: true,
     exam: true,
     keywords: "sign kb background remove",
   },
@@ -101,7 +98,6 @@ export const TOOLS: Tool[] = [
     accepts: "image",
     multiple: false,
     rank: 5,
-    isNew: true,
     keywords: "cut trim square",
   },
   {
@@ -114,7 +110,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 10,
-    isNew: true,
     keywords: "copy extract text ocr txt",
   },
   {
@@ -127,7 +122,6 @@ export const TOOLS: Tool[] = [
     accepts: "image",
     multiple: true,
     rank: 8,
-    isNew: true,
     keywords: "ocr copy text photo screenshot",
   },
   {
@@ -140,7 +134,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 7,
-    isNew: true,
     keywords: "form fields application fillable",
   },
   {
@@ -153,7 +146,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 14,
-    isNew: true,
     keywords: "black and white b&w grey gray print",
   },
   {
@@ -242,6 +234,7 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 5.5,
+    popular: true,
     isNew: true,
     keywords: "word docx doc convert edit editable microsoft resume",
   },
@@ -255,6 +248,7 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 6.5,
+    popular: true,
     isNew: true,
     keywords: "bank statement excel xlsx csv spreadsheet table extract transactions sbi hdfc icici axis kotak itr",
   },
@@ -342,7 +336,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 21,
-    isNew: true,
     keywords: "md markdown convert obsidian notion github chatgpt text headings",
   },
   {
@@ -355,7 +348,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 19,
-    isNew: true,
     keywords: "password lock encrypt secure payslip statement",
   },
   {
@@ -368,7 +360,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 20,
-    isNew: true,
     keywords: "corrupt broken damaged fix recover cannot open",
   },
   {
@@ -381,7 +372,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 18,
-    isNew: true,
     keywords: "searchable scan text recognition ocr hindi telugu copy find",
   },
   {
@@ -394,7 +384,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 17,
-    isNew: true,
     keywords: "black out hide mask aadhaar account number censor remove sensitive",
   },
   {
@@ -407,7 +396,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 16,
-    isNew: true,
     keywords: "password remove decrypt protected bank statement aadhaar payslip restriction",
   },
   {
@@ -420,7 +408,6 @@ export const TOOLS: Tool[] = [
     accepts: "pdf",
     multiple: false,
     rank: 15,
-    isNew: true,
     keywords: "trim margin cut page area",
   },
   {
@@ -471,7 +458,6 @@ export const TOOLS: Tool[] = [
     accepts: "image",
     multiple: true,
     rank: 10,
-    isNew: true,
     exam: true,
     keywords: "merge combine photos front back collage one image",
   },
@@ -501,7 +487,7 @@ export const GROUP_COLOR: Record<ToolGroup, { tile: string; tileHover: string }>
 export const toolsInGroup = (g: ToolGroup) => TOOLS.filter((t) => t.group === g).sort((a, b) => a.rank - b.rank);
 
 /** Quick-access tools for the homepage, in a fixed order. */
-const POPULAR_ORDER = ["/compress-pdf", "/merge-pdf", "/image-to-pdf", "/compress-image", "/passport-photo", "/sign-pdf"];
+const POPULAR_ORDER = ["/compress-pdf", "/merge-pdf", "/pdf-to-word", "/image-to-pdf", "/compress-image", "/passport-photo", "/sign-pdf", "/pdf-to-excel"];
 export const popularTools = () =>
   POPULAR_ORDER.map((h) => TOOLS.find((t) => t.href === h)).filter((t): t is Tool => !!t && !!t.popular);
 
