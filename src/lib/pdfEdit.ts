@@ -7,6 +7,7 @@
 // handles rotated pages and cropped pages correctly.
 import type { PDFImage } from "pdf-lib";
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { SITE } from "@/lib/site";
 
 export type TextAnnot = { id: string; page: number; kind: "text"; x: number; y: number; text: string; size: number; color: string };
@@ -63,6 +64,7 @@ export async function savePdfWithEdits(file: File, annots: Annot[], pages: PageI
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(doc); // files changed after creation would otherwise save broken for Acrobat
 
   const font = await doc.embedFont(StandardFonts.Helvetica);
 

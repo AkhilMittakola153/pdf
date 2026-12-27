@@ -1,6 +1,7 @@
 // Fill PDF forms: read the fillable fields (AcroForm) with PDF.js to show them
 // on the page, then write the answers with pdf-lib. Runs in the browser.
 import { openPdf, passwordProblem, renderPage } from "@/lib/pdfRender";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 
 export type FieldKind = "text" | "checkbox" | "radio" | "select";
 export type FormWidget = {
@@ -132,6 +133,7 @@ export function unsupportedChars(text: string): string[] {
 export async function fillPdf(file: File, values: FormValues, flatten: boolean) {
   const lib = await import("pdf-lib");
   const pdf = await lib.PDFDocument.load(await file.arrayBuffer());
+  await renumberUpdatedObjects(pdf); // files changed after creation would otherwise save broken for Acrobat
   const form = pdf.getForm();
   const skipped: string[] = [];
 

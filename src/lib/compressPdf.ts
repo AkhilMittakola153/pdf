@@ -8,6 +8,7 @@
 // scanned PDFs, but the text can no longer be selected or searched.
 import type { PDFDict, PDFObject, PDFRawStream as RawStream } from "pdf-lib";
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { openPdf, renderPage, describePdfjsError } from "@/lib/pdfRender";
 import { SITE } from "@/lib/site";
 
@@ -96,6 +97,7 @@ async function compressImages(
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(doc); // files changed after creation would otherwise save broken for Acrobat
   const ctx = doc.context;
 
   const nameOf = (o: PDFObject | undefined) => (o instanceof PDFName ? o.toString() : "");

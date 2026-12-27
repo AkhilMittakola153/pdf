@@ -2,6 +2,7 @@
 // The text is drawn into each page, centred or tiled, and stays upright
 // on rotated pages.
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { SITE } from "@/lib/site";
 
 export type WmLayout = "center" | "tiled";
@@ -43,6 +44,7 @@ export async function addWatermark(
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(doc); // files changed after creation would otherwise save broken for Acrobat
 
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const supported = new Set(font.getCharacterSet());

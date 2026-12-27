@@ -1,6 +1,7 @@
 // Add page numbers to a PDF with pdf-lib. Numbers are drawn into each page at
 // the chosen corner or edge, and stay upright and in place on rotated pages.
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { SITE } from "@/lib/site";
 
 export type PnVertical = "top" | "bottom";
@@ -66,6 +67,7 @@ export async function addPageNumbers(
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(doc); // files changed after creation would otherwise save broken for Acrobat
 
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const all = doc.getPages();

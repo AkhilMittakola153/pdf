@@ -3,6 +3,7 @@
 // The page itself is not changed or re-compressed, so it looks the same, but
 // its text can now be searched, selected and copied. Runs in the browser.
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { createOcr, OCR_SCALE, type OcrProgress } from "@/lib/ocr";
 import { describePdfjsError, openPdf, renderPage } from "@/lib/pdfRender";
 import { SITE } from "@/lib/site";
@@ -50,6 +51,7 @@ export async function makeSearchablePdf(
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(target); // files changed after creation would otherwise save broken for Acrobat
   let opened;
   try {
     opened = await openPdf(file);

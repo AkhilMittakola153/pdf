@@ -1,15 +1,19 @@
 // Page-level PDF operations with pdf-lib: rotate pages and split/extract pages.
 // Both are lossless: pages are copied as they are (text stays selectable).
 import { describePdfError } from "@/lib/mergePdf";
+import { renumberUpdatedObjects } from "@/lib/pdfGenerations";
 import { SITE } from "@/lib/site";
 
 async function loadPdf(file: File) {
   const { PDFDocument } = await import("pdf-lib");
+  let doc;
   try {
-    return await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+    doc = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
   } catch (e) {
     throw new Error(`This PDF ${describePdfError(e)}`);
   }
+  await renumberUpdatedObjects(doc); // files changed after creation would otherwise save broken for Acrobat
+  return doc;
 }
 
 function toBlob(bytes: Uint8Array) {
