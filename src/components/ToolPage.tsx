@@ -1,14 +1,49 @@
-// Shared layout for every tool page: heading, intro, the tool itself,
-// then "How to" steps and FAQs. Also adds structured data (JSON-LD) so
-// search engines understand the page is a free web app with FAQs.
+// Shared layout for every tool page: heading, intro, the tool itself, guides,
+// the tool's written help (lib/toolContent.ts), "How to" steps, FAQs and
+// related tools. Also adds structured data (JSON-LD) so search engines
+// understand the page is a free web app with FAQs.
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
 import { jsonLd } from "@/lib/seo";
 import ToolCard from "@/components/ToolCard";
 import { TOOLS } from "@/lib/tools";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
-import { guidesForTool } from "@/lib/guides";
+import { BookOpen, Lightbulb } from "lucide-react";
+import { guidesForTool, type Block } from "@/lib/guides";
+import { TOOL_CONTENT } from "@/lib/toolContent";
+
+/** The tool's written help: same building blocks as the guides. */
+function ContentBlock({ block }: { block: Block }) {
+  switch (block.type) {
+    case "h2":
+      return <h2 className="mt-10 text-xl font-bold text-slate-900 first:mt-0">{block.text}</h2>;
+    case "p":
+      return <p className="mt-4">{block.text}</p>;
+    case "steps":
+      return (
+        <ol className="mt-4 list-decimal space-y-2 pl-6">
+          {block.items.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+      );
+    case "list":
+      return (
+        <ul className="mt-4 list-disc space-y-2 pl-6">
+          {block.items.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      );
+    case "tip":
+      return (
+        <p className="mt-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+          <span>{block.text}</span>
+        </p>
+      );
+  }
+}
 
 type ToolPageProps = {
   title: string;
@@ -23,6 +58,7 @@ export default function ToolPage({ title, intro, path, steps, faqs, children }: 
   // Other tools, same group (PDF or image) first
   const current = TOOLS.find((t) => t.href === path);
   const guides = guidesForTool(path);
+  const content = TOOL_CONTENT[path] ?? [];
   const related = TOOLS.filter((t) => t.href !== path).sort(
     (a, b) => Number(b.group === current?.group) - Number(a.group === current?.group),
   );
@@ -86,16 +122,13 @@ export default function ToolPage({ title, intro, path, steps, faqs, children }: 
         </div>
       )}
 
-      <section className="mt-14" aria-labelledby="related-heading">
-        <h2 id="related-heading" className="text-xl font-bold text-slate-900">
-          Related tools
-        </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {related.map((t) => (
-            <ToolCard key={t.href} tool={t} compact />
+      {content.length > 0 && (
+        <article className="mt-14 text-slate-700" aria-label={`About ${title}`}>
+          {content.map((b, i) => (
+            <ContentBlock key={i} block={b} />
           ))}
-        </div>
-      </section>
+        </article>
+      )}
 
       <section className="mt-14" aria-labelledby="howto-heading">
         <h2 id="howto-heading" className="text-xl font-bold text-slate-900">
@@ -118,6 +151,17 @@ export default function ToolPage({ title, intro, path, steps, faqs, children }: 
               <summary className="cursor-pointer font-medium text-slate-900">{f.q}</summary>
               <p className="mt-2 text-slate-600">{f.a}</p>
             </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="related-heading">
+        <h2 id="related-heading" className="text-xl font-bold text-slate-900">
+          Related tools
+        </h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {related.map((t) => (
+            <ToolCard key={t.href} tool={t} compact />
           ))}
         </div>
       </section>

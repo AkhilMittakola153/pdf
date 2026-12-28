@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { Mail } from "lucide-react";
 import StaticPage from "@/components/StaticPage";
+import Link from "next/link";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
@@ -27,6 +28,31 @@ export default function ContactPage() {
           <Mail className="h-5 w-5" aria-hidden="true" />
           {SITE.contactEmail}
         </a>
+      </p>
+
+      <h2>What you can write to us about</h2>
+      <ul>
+        <li>
+          <strong>Something not working:</strong> a tool shows an error, a file comes out wrong, or a page doesn&apos;t
+          load on your phone.
+        </li>
+        <li>
+          <strong>Feature ideas:</strong> a tool you wish existed, a size preset your exam form needs, or a language you
+          want supported.
+        </li>
+        <li>
+          <strong>Privacy questions:</strong> how a tool handles your files. In short, every tool runs in your browser and
+          files are never uploaded; the only exception is the optional cloud mode of the AI Summarizer, which you have to
+          switch on yourself. Our <Link href="/privacy-policy">Privacy Policy</Link> explains the details.
+        </li>
+        <li>
+          <strong>Business and partnership enquiries:</strong> advertising, collaborations or using our tools in your
+          organisation.
+        </li>
+      </ul>
+      <p>
+        We read every message. Many questions are already answered in the FAQs on each tool page and in our{" "}
+        <Link href="/guides">step-by-step guides</Link>, so it&apos;s worth a quick look there first.
       </p>
 
       <h2>Reporting a problem</h2>

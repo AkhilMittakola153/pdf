@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
     tool: "/pdf-to-excel",
     toolName: "Bank Statement PDF to Excel",
     published: "2026-12-13",
-    readMinutes: 4,
+    readMinutes: 7,
     body: [
       {
         type: "p",
@@ -68,6 +68,27 @@ export const GUIDES: Guide[] = [
       {
         type: "p",
         text: "Yes. The statement is read inside your browser, so your transactions, account number and password are never uploaded. Many other converters send your statement to their servers. Scanned or photographed statements need OCR PDF first, and the result should be checked carefully.",
+      },
+      { type: "h2", text: "Which statements work best" },
+      {
+        type: "p",
+        text: "Statements downloaded from net banking or attached to your bank's monthly email contain real text, and these convert most reliably. Scanned or photographed statements don't contain text, only pictures of it; run them through OCR PDF first and check the balance check carefully, because OCR can misread a 3 as an 8. Statements from credit cards, wallets and brokerages also work when they have a table with dates and amounts.",
+      },
+      { type: "h2", text: "Using the result for your ITR or a loan" },
+      { type: "list", items: [
+        "Total interest earned: filter the Description column for words like INT or Interest, then SUM the Credit column. Savings interest is reported under Income from Other Sources.",
+        "Find large deposits a loan officer or tax notice might ask about: sort the Credit column from largest to smallest.",
+        "Monthly spending: add a Month column with the formula =TEXT(A2,\"mmm yyyy\") and build a PivotTable that sums Debit by month.",
+        "Rent and EMI checks: filter Description for the landlord's name or the lender, to show regular payments at a glance.",
+      ] },
+      { type: "h2", text: "If the balance check flags a row" },
+      {
+        type: "p",
+        text: "A flagged row means its balance doesn't follow from the previous one. Common causes are a narration that spilled into an amount column, a page break in the middle of a transaction, or a scanned statement where OCR misread a digit. Find the highlighted row in the preview, compare it with the PDF, and correct the cell in Excel. If many rows are flagged on a statement that has real text, the layout may be unusual; the CSV is still useful, but check it carefully before relying on totals.",
+      },
+      {
+        type: "tip",
+        text: "Combine a full financial year: convert each monthly statement, then paste the rows into one sheet in date order. Because dates are real Excel dates, sorting by the Date column keeps everything in order.",
       },
     ],
   },
@@ -253,7 +274,7 @@ export const GUIDES: Guide[] = [
     tool: "/unlock-pdf",
     toolName: "Unlock PDF",
     published: "2026-12-10",
-    readMinutes: 3,
+    readMinutes: 5,
     body: [
       {
         type: "p",
@@ -286,6 +307,26 @@ export const GUIDES: Guide[] = [
       {
         type: "p",
         text: "The PDF is unlocked inside your browser, and the password is used only there. Neither is uploaded. Keep the unlocked copy somewhere private, because anyone who gets it can now open it. Only unlock files that are yours or that you have permission to use. The tool can't remove a password you don't know.",
+      },
+      { type: "h2", text: "Why remove the password at all" },
+      {
+        type: "p",
+        text: "A password-protected statement is fine to read, but it causes trouble the moment you need to do something else with it. Many loan, visa and tax portals reject protected PDFs, Merge PDF and most editors can't open them, and some printers won't print them. An unlocked copy saves you from typing the password each time and works everywhere.",
+      },
+      { type: "h2", text: "Typical password formats" },
+      {
+        type: "p",
+        text: "Each bank and service sets its own rule, and rules change, so always check the email that came with the document. The rules usually combine a few personal details, such as part of your name, your date of birth in a set format, the last digits of your account or card number, or your customer ID. If the email doesn't say, look for a statement password page on your bank's website, or call customer care. Avoid trying random guesses repeatedly, which can be slow and frustrating; the rule is almost always written down somewhere.",
+      },
+      { type: "h2", text: "After unlocking" },
+      { type: "list", items: [
+        "Need the transactions in a spreadsheet? Open the unlocked file in Bank Statement PDF to Excel. It can also open the protected file directly if you type the password.",
+        "Sharing the statement as address proof? Use Redact PDF to black out balances and account numbers the other side doesn't need.",
+        "Emailing it on? Add a new password with Protect PDF, so it isn't sitting unprotected in someone else's inbox.",
+      ] },
+      {
+        type: "tip",
+        text: "Store unlocked statements in a private folder, not on a shared computer or a public cloud link. The password was protecting your financial details; once it's removed, the file itself needs to be kept safe.",
       },
     ],
   },
@@ -685,7 +726,7 @@ export const GUIDES: Guide[] = [
     tool: "/signature-resize",
     toolName: "Signature Resize",
     published: "2026-11-21",
-    readMinutes: 3,
+    readMinutes: 5,
     body: [
       {
         type: "p",
@@ -720,6 +761,28 @@ export const GUIDES: Guide[] = [
         type: "p",
         text: "Download the Transparent PNG as well. It has no white box around it, so it looks natural when you add it to a document with Sign PDF. Your signature is processed on your device and never uploaded.",
       },
+      { type: "h2", text: "Common mistakes" },
+      { type: "list", items: [
+        "Signing on lined or coloured paper: the lines and tint get picked up as ink. Use plain white paper.",
+        "Taking the photo at an angle: the signature looks slanted. Hold the phone directly above the paper, or straighten it in the tool.",
+        "A faint pen or pencil: thin strokes break up when the image is shrunk. Use a dark gel or ball pen.",
+        "Including your name or the date: forms want only the signature. Drag the box tightly around it.",
+        "A signature that doesn't match your records: sign the way you sign on official documents, such as your bank or ID, because some forms are compared against them.",
+      ] },
+      { type: "h2", text: "Pixels, KB and DPI in plain words" },
+      {
+        type: "p",
+        text: "Pixels are the dots that make up the image: 140 × 60 means 140 dots wide and 60 dots high. KB is the file size. DPI (dots per inch) only matters when an image is printed; online forms that mention DPI usually just want enough detail for the signature to look clear. If a form gives both pixels and KB, set both in the tool and the file will match exactly.",
+      },
+      { type: "h2", text: "Signature on white or transparent?" },
+      {
+        type: "p",
+        text: "Forms nearly always want a JPG with a white background. A transparent PNG is for placing your signature on documents yourself, such as signing a PDF with Sign PDF or adding it to a Word letter, where a white box around it would look wrong. Download both and keep them somewhere private.",
+      },
+      {
+        type: "tip",
+        text: "Keep the original photo of your signature. Different forms ask for different sizes, and creating each version from the original keeps it sharp.",
+      },
     ],
   },
   {
@@ -730,7 +793,7 @@ export const GUIDES: Guide[] = [
     tool: "/passport-photo",
     toolName: "Passport Photo Maker",
     published: "2026-11-21",
-    readMinutes: 4,
+    readMinutes: 7,
     body: [
       {
         type: "p",
@@ -771,6 +834,29 @@ export const GUIDES: Guide[] = [
         type: "p",
         text: "Most forms also ask for a scanned signature with its own size limit. See our guide on reducing photo and signature size for online forms. Your photo is processed on your device and never uploaded.",
       },
+      { type: "h2", text: "Common reasons photos are rejected" },
+      { type: "list", items: [
+        "Wrong pixel size: the form says 200 × 230 and the photo is 600 × 800. Use Online form and type the exact numbers.",
+        "File too large or too small: set the KB limit in the tool. If there is a minimum, such as 20 KB, and your file is smaller, increase the pixel size within the allowed range.",
+        "Face too small or cut off: your head should fill most of the oval, with a little space above the hair.",
+        "Dark or shadowed face: take the photo facing a window, not with the window behind you, and use Brightness if needed.",
+        "Background not plain: a patterned curtain or a cupboard behind you can lead to rejection. Use a plain white or light wall.",
+        "Old photo: many exams want a recent photo, often taken within the last few months. Check the notification.",
+      ] },
+      { type: "h2", text: "Same photo, several forms" },
+      {
+        type: "p",
+        text: "Different exams and portals ask for different sizes. Keep one good original photo, taken at full phone quality, and create each version from it, rather than resizing an already-small photo again and again, which makes it blurry. Name each file with the exam and size, for example photo-ssc-200x230.jpg, so you upload the right one.",
+      },
+      { type: "h2", text: "Photo on the admit card or ID" },
+      {
+        type: "p",
+        text: "The photo you upload is usually printed on your admit card, and you may need to carry matching printed copies to the exam centre. Print them from the same original using the Passport size print sheet, so the face on the paper photo matches the one on your admit card.",
+      },
+      {
+        type: "tip",
+        text: "Before submitting, open the cropped photo on your phone at full size. If you can't clearly see your eyes and face outline, the reviewer can't either.",
+      },
     ],
   },
   {
@@ -781,7 +867,7 @@ export const GUIDES: Guide[] = [
     tool: "/id-card-print",
     toolName: "ID Card Print",
     published: "2026-11-17",
-    readMinutes: 4,
+    readMinutes: 6,
     body: [
       {
         type: "p",
@@ -832,6 +918,27 @@ export const GUIDES: Guide[] = [
         type: "p",
         text: "Your card photos and PDF are processed entirely on your device. Nothing is uploaded, so your identity document stays with you.",
       },
+      { type: "h2", text: "Which copy should you give?" },
+      {
+        type: "p",
+        text: "UIDAI's masked Aadhaar shows only the last 4 digits of your number, and many organisations accept a masked copy. Where the full number isn't required, giving a masked copy reduces the risk of misuse. Covering the first 8 digits with this tool gives you the same kind of copy from your own card. Banks and some government services may still need the full number for verification, so ask if you're unsure.",
+      },
+      { type: "h2", text: "Write the purpose on the copy" },
+      {
+        type: "p",
+        text: "A common safety habit in India is to write the purpose and date across a photocopy, for example \"For SIM card – Airtel – 27/12/2026\", and sign over it. That makes it hard to reuse the copy for something else. After downloading the PDF, you can add this text with Add Watermark (choose Tiled so it runs across the card) or type it with Edit PDF.",
+      },
+      { type: "h2", text: "Troubleshooting" },
+      { type: "list", items: [
+        "The card prints too big or too small: in the print dialog choose 100% or Actual size, not Fit to page or Scale to fit.",
+        "The e-Aadhaar password doesn't work: it's the first 4 letters of your name exactly as on the card, in capital letters, followed by your year of birth. If your name has fewer than 4 letters, check UIDAI's instructions for your case.",
+        "The photo of the card is blurry: take it from directly above in daylight, without flash, and keep the card flat.",
+        "The QR code is unreadable on the copy: print at 100% and avoid heavy compression, since the QR code needs fine detail.",
+      ] },
+      {
+        type: "tip",
+        text: "The same tool works for PAN, voter ID, driving licence, college ID and debit cards: any card of standard size.",
+      },
     ],
   },
   {
@@ -842,7 +949,7 @@ export const GUIDES: Guide[] = [
     tool: "/compress-pdf",
     toolName: "Compress PDF",
     published: "2026-11-17",
-    readMinutes: 4,
+    readMinutes: 7,
     body: [
       {
         type: "p",
@@ -889,6 +996,28 @@ export const GUIDES: Guide[] = [
       {
         type: "p",
         text: "Everything happens in your browser. Your certificates and ID documents are never uploaded to our servers.",
+      },
+      { type: "h2", text: "Why scanned certificates are so large" },
+      {
+        type: "p",
+        text: "A phone scan or office scanner usually saves each page as a high-resolution colour picture, often 300 dots per inch or more. One A4 page at that resolution can be 1–3 MB, so a two-page mark sheet easily reaches 5 MB, while the portal allows 200 KB. Most of that size is detail nobody needs to read the document: paper texture, colour noise and very fine resolution. Compression removes exactly that.",
+      },
+      { type: "h2", text: "A worked example" },
+      {
+        type: "p",
+        text: "Say a scholarship portal wants your income certificate as a PDF under 200 KB, and your scan is a single page of 2.4 MB. Open Compress PDF, choose Target size and tap 200 KB. The tool first tries to shrink only the images; if that isn't enough, it redraws the page as an image at lower resolution until it fits, and keeps the clearest version under the limit. A one-page certificate usually ends up around 120–190 KB and stays easy to read. Open the result and zoom in on the certificate number and seal before uploading.",
+      },
+      { type: "h2", text: "Common problems and fixes" },
+      { type: "list", items: [
+        "The result is under the limit but blurry: the limit is very small for the number of pages. Remove pages the form doesn't need with Split PDF, or use Method 2 so each page gets its fair share of the size.",
+        "The portal says the file is invalid after compressing: some portals reject PDFs with unusual structures. Run the compressed file through Repair PDF, which rebuilds it in a standard way, and try again.",
+        "The portal wants exactly 100 KB minimum and maximum, such as 50–100 KB: if your file comes out below the minimum, compress to a higher target, such as 95 KB.",
+        "The PDF has a password: portals usually refuse protected PDFs. Remove the password with Unlock PDF first, then compress.",
+        "The file is a photo, not a PDF: if the form accepts JPG, use Compress Image instead; if it needs a PDF, create one with Image to PDF or Scan to PDF, then compress.",
+      ] },
+      {
+        type: "tip",
+        text: "Keep your original, uncompressed scan. Once a file is compressed, the lost detail can't be brought back, and you may need a higher-quality copy for another application later.",
       },
     ],
   },
@@ -1323,7 +1452,7 @@ export const GUIDES: Guide[] = [
     tool: "/merge-pdf",
     toolName: "Merge PDF",
     published: "2026-11-15",
-    readMinutes: 3,
+    readMinutes: 5,
     body: [
       {
         type: "p",
@@ -1362,6 +1491,27 @@ export const GUIDES: Guide[] = [
           "Your files stay on your phone. Nothing is uploaded.",
         ],
       },
+      { type: "h2", text: "Getting files from WhatsApp and email" },
+      {
+        type: "p",
+        text: "Documents often arrive in WhatsApp or as email attachments. On Android, open the document in WhatsApp, tap the menu and choose Save or Download, or find it in the WhatsApp Documents folder in the Files app. On iPhone, open the attachment, tap Share and choose Save to Files. Once the files are saved, pick them in Merge PDF with Choose files.",
+      },
+      { type: "h2", text: "Putting documents in the right order" },
+      {
+        type: "p",
+        text: "Reviewers expect a logical order, usually the application form first, then identity proof, address proof, certificates from highest to lowest, and receipts last. Use the arrows next to each file to move it up or down before merging. If one file contains pages in the wrong order, merge first and then rearrange individual pages with Organize PDF.",
+      },
+      { type: "h2", text: "If something goes wrong" },
+      { type: "list", items: [
+        "A file won't add: it may be password-protected. Remove the password with Unlock PDF first.",
+        "The phone becomes slow: very large scans take more memory. Merge in two steps, or compress the biggest files first.",
+        "The merged file is too large for the portal: run it through Compress PDF and choose Target size with the portal's limit.",
+        "You can't find the downloaded file: look in Downloads in the Files app, or check your browser's Downloads list.",
+      ] },
+      {
+        type: "tip",
+        text: "Rename the merged file to something clear, like Ravi-Kumar-application.pdf, before downloading. Reviewers deal with hundreds of files called document.pdf.",
+      },
     ],
   },
   {
@@ -1372,7 +1522,7 @@ export const GUIDES: Guide[] = [
     tool: "/image-to-pdf",
     toolName: "Image to PDF",
     published: "2026-11-15",
-    readMinutes: 4,
+    readMinutes: 6,
     body: [
       {
         type: "p",
@@ -1417,6 +1567,27 @@ export const GUIDES: Guide[] = [
           "Letter: the standard in the US and Canada.",
           "Fit to image: each page is exactly the size of its photo. Fine for viewing on screen, but pages may have different sizes.",
         ],
+      },
+      { type: "h2", text: "Even better: straighten and clean the photos" },
+      {
+        type: "p",
+        text: "Image to PDF places your photos into the PDF exactly as they are, which is perfect for photos and screenshots. For photos of paper documents, Scan to PDF goes a step further: it finds the edges of each page, straightens tilted or angled shots into a flat rectangle, removes shadows and makes the paper white. The result looks like it came from a real scanner and is usually much smaller. Use it for certificates, forms, notes and receipts.",
+      },
+      { type: "h2", text: "Black & white or colour?" },
+      {
+        type: "p",
+        text: "For text documents such as notes, letters and printed forms, Black & white in Scan to PDF gives crisp, easy-to-read pages and the smallest files, which helps with upload limits. Keep colour for documents where colour matters: certificates with seals, signed documents with blue ink, ID cards and photos.",
+      },
+      { type: "h2", text: "Common problems" },
+      { type: "list", items: [
+        "Pages come out sideways: our tools read the phone's rotation information, but if a page is still wrong, fix it with Rotate PDF afterwards.",
+        "Pages are in the wrong order: rearrange them before creating the PDF, or afterwards with Organize PDF.",
+        "Text is hard to read: retake the photo closer and in better light. Software can't recover detail the camera didn't capture.",
+        "The PDF is too large: choose Black & white in Scan to PDF, or use Compress PDF with Target size.",
+      ] },
+      {
+        type: "tip",
+        text: "Need the text in your photographed pages to be searchable or copyable? Run the finished PDF through OCR PDF.",
       },
     ],
   },

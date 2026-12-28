@@ -32,6 +32,7 @@ Core promise: "files never leave your device". Never add a feature that uploads 
 - PDF reading/rendering: `lib/pdfRender.ts` (PDF.js, worker at /pdfjs/pdf.worker.min.js; always call `close()`). PDF writing: pdf-lib, dynamically imported.
 - Shared hooks: `useFileItems` (multi-file lists), `usePdfPages` (thumbnails), `usePdfEditorPages` (editor). Edit + Sign share `components/editor/PdfEditor.tsx`.
 - Guides: data in `lib/guides.ts`, rendered by `app/guides/[slug]`; linked to tools via the `tool` href.
+- Tool page help text: `lib/toolContent.ts` (keyed by tool href, same `Block` types as guides) is rendered by `ToolPage` under the tool, before How to use / FAQs; Related tools sit last. Added for AdSense "low value content": every tool page needs real, accurate help text. New tool -> add its section; changed tool -> update its text.
 - Site constants: `lib/site.ts`. SEO helpers: `lib/seo.ts`.
 
 ## Conventions
